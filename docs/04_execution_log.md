@@ -4,9 +4,9 @@
 
 ## 1. 当前状态
 
-- 当前阶段：Step 1–4 和 Step 5 双板环境复检完成；昇腾 FP16 `.om` 的最小真机烟雾已通过，Jetson TensorRT 7.1 当前不能解析 PyTorch 2.12/opset-14 静态 ONNX，需先解决导出兼容性问题；`llama.cpp` 烟雾尚未开始。
+- 当前阶段：Step 1–4、双板环境复检和昇腾 NPU 正式三轮实测完成；昇腾 `0.5B Q4_K_M` ARM CPU 已编译并通过最小生成与 `llama-bench`，正式缓存/尾延迟协议待做；Jetson TensorRT 7.1 兼容性仍待解决。
 - 所有增量执行摘要统一记录在[项目执行日志](10_execution_log.md)，原始机器日志位于 `artifacts/logs/`。
-- 项目状态：已有可追溯的教师准入、四组 P0 学生、SimPO、量化与 Locked Test 结果；昇腾 `.om` 已有两例真机输出一致性验证；尚无 Jetson engine，也没有正式 Step 5 延迟、内存和能耗结果。
+- 项目状态：已有可追溯的教师准入、四组 P0 学生、SimPO、量化与 Locked Test 结果；昇腾 FP16 `.om` 已完成 5 条 Dev 一致性与三轮正式性能测量，昇腾 CPU 路线已完成最小生成/吞吐烟雾；Jetson 尚无 engine，CPU 完整缓存实验尚未完成。
 - 目标硬件已由用户确认：昇腾 310B 4 GB 可用；第二块板实际为 TW-T600，32 GB LPDDR4x、Volta GPU、8 核 Carmel CPU，不再按 8 GB Jetson Xavier NX 设计实验。
 - 仓库状态：已发布到公开 GitHub 仓库 [`Jcc-plus/EdgeNLU-KD`](https://github.com/Jcc-plus/EdgeNLU-KD)；大型数据和模型产物继续由 Git 忽略。
 - 已完成范围：Step 1–4 的代码、冻结配置、统计结果和本地备份校验；Step 5 板端部署测量与 Step 6 最终图表/交付仍待完成。

@@ -286,6 +286,24 @@
 - **本地依赖审计**：临时 `onnx/onnxruntime` 验证使用了镜像源，曾使 `uv.lock` 的下载 URL 被重写；最终已从 Git HEAD 恢复，工作区 `uv.lock` 与提交版本无差异，项目依赖版本没有变化。
 - **产物**：`docs/20_step5_smoke_results.md`、`deploy_ascend310b/ascendcl_smoke.cpp`、`artifacts/step5/smoke/ascend/dev_asr_0003/comparison.json`、`artifacts/step5/smoke/jetson/compat_v2_onnx_report.json`、`artifacts/logs/2026-12-25/step5-ascend-om-smoke.log`、`jetson-trtexec-build-original-remote.log`、`jetson-trtexec-build-compat-v2-verbose-remote.log`、`step5-jetson-tmp-cleanup.log`。
 - **下一步**：在主机/云端生成面向 TensorRT 7.1 的静态兼容 ONNX（较旧 PyTorch exporter/opset 11–12，或显式重写 attention-mask 子图）并验证后再次在 Jetson 上构建；`llama.cpp` 的 CUDA 10.2 兼容验证单列进行。
+
+## 2026-12-25 18:45–19:28｜昇腾 310B4 Step 5 实测：NPU 通过，ARM CPU 烟雾通过
+
+- **输入准备**：从归档的 5 条固定 Dev I/O 生成含参考 logits 的验证集；下载 `hfl/minirbt-h256` commit `446e1b4012...` 的 `vocab.txt`（SHA-256 `45bbac6b...b291c`），使用 `tokenizers==0.23.3` 和归档样本逐条核对，5/5 token 序列完全一致。将 `edge_nlu_v1/stress.jsonl` 的 100 条独立压测请求分词并截断到 192；长度 min/mean/max=8/31.0/68，未触碰 Locked Test。
+- **NPU 基准脚本**：新增 `deploy_ascend310b/benchmark_minirbt_acl.py`，同一 ACL 进程预分配 3 个输入/2 个输出缓冲区，逐请求计算 H2D、`acl.mdl.execute`、D2H 和 argmax；后台用 `npu-smi info` 与 `/proc` 采样。首次短跑发现 `datetime.UTC` 不兼容板端 Python 3.10 和遥测汇总字段串值，已修复；第二次短跑全门禁通过，随后正式运行。
+- **NPU Dev 一致性**：5 条固定 Dev 样例 intent **5/5**、有效槽位 **125/125**；intent max abs diff 最大约 0.00482，有效槽位 max abs diff 最大约 0.03777；全部输出有限，无 ACL 错误。
+- **NPU 正式三轮**（每轮至少 30 s / 1000 请求，实际 3215/3210/3210 次，30.003/30.007/30.008 s，5 s 遥测间隔）：
+  - 端到端 P50 / P95：**9.138 ± 0.005 / 9.237 ± 0.014 ms**；纯 `execute` P50 / P95：**8.870 / 8.939 ms**；吞吐 **106.97 ± 0.11 req/s**。
+  - NPU 设备轨功率：空载 **6.78 W**，负载 **7.99 ± 0.01 W**；NPU 温度峰值 **44.0℃**；AI Core 平均 19.71%；NPU 内存约 2183 MB。
+  - 总 NPU 轨能耗 **0.07465 J/query**，减去空载后的净增量 **0.01127 J/query**；只代表 NPU 设备轨。
+  - 进程峰值 RSS 约 **387.5 MiB**；相对 ACL 初始化前系统可用内存减少约 **268.0 MiB**；`VmSwap=0`，三轮 `ru_majflt` 增量 0，原始 SwapFree 不变。
+  - 结果文件：`artifacts/step5/benchmark/ascend/results/report_full.json`、`latency_full.csv`；所有门禁通过。
+- **ARM CPU 路线**：把锁定 commit `9c6a37dab2ee86d34a054ec69a984fc26c108d56` 的 `llama.cpp` 用本机只读 `git archive` 上传到昇腾 `/tmp`，只用 GCC 11.4 + CMake 3.22 Makefiles 编译 CPU 后端；初次因板端无 Ninja 失败，改用 Make 后成功，构建约 19.6 分钟。`llama-completion`/`llama-bench` 均以 commit `9c6a37da` 构建；没有安装 ccache 或改系统。
+- **CPU 生成烟雾**：`05b_best_q4_k_m.gguf`（397.8 MB，SHA-256 `df1b02f8...9a99c`）加载成功，CPU 识别 `NEON=1 ARM_FMA=1 LLAMAFILE=1 OPENMP=1 REPACK=1`；4 线程、mmap、`-ngl 0` 生成 31 token。加载 1550.53 ms，prompt eval 14 token/873.03 ms = 16.04 tok/s，decode 31 run/3863.22 ms = 8.02 tok/s，内部总时 4.7849 s。`free/swapon` 前后可用内存约 2.6 GiB、历史 Swap 用量 2.3 MiB 均无变化。
+- **CPU 微基准**：`llama-bench -p 14,64 -n 32 -r 3 -t 4 -ngl 0 -lm mmap`：pp14 15.94±0.41、pp64 17.09±0.03、tg32 8.41±0.05 tok/s；运行报告 494.03 M 参数、373.71 MiB。`llama-bench` 的 `qwen2 1B` 架构标签不改变对象是 Qwen2.5-0.5B Q4_K_M 文件。
+- **清理**：NPU 基准临时目录（22 MB）已删除；CPU 源码/构建目录与模型（约 693 MB）暂留在 `/tmp/edge_nlu_step5_llama_cpu_20261225_1`，用于下一轮补做 CPU 正式缓存/尾延迟测量；没有修改系统安装项或项目原文件。
+- **未完成项**：昇腾 CPU 的 `llama-server`/统一客户端、Prefix Cache 关/开、TTFT P50/P95 与三轮 ≥100 请求协议尚未执行；AMCT INT8 `.om` 仍未产出；Jetson 本轮未操作。
+- **产物**：`docs/21_ascend_step5_validation.md`、`deploy_ascend310b/benchmark_minirbt_acl.py`、`artifacts/step5/benchmark/ascend/results/report_full.json`、`latency_full.csv`、`artifacts/step5/benchmark/ascend/cpu_smoke_summary.json`、对应 `artifacts/logs/2026-12-25/step5-ascend-*` 日志。
 - **下一步**：先写最小板端运行代码并验证 Ascend FP16 `.om`；同时在 Jetson 上测试 TensorRT 7.1 构建与 CUDA 10.2 兼容的 `llama.cpp`。
 - **当前状态**：等待用户确认 GitHub 仓库 URL/名称、公开或私有、提交者姓名与邮箱，并完成 GitHub 登录授权；尚未创建 commit 或 remote。
 

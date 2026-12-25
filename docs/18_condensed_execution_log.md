@@ -1,7 +1,7 @@
 # 18｜EdgeNLU-KD 详细浓缩执行日志（Step 0 – Step 4）
 
 > 时间范围：2026-12-24 14:57 – 2026-12-25 11:03（UTC+08:00）
-> 当前状态：**Step 1–4 全部完成并通过本机离线复现与 18/18 SHA-256 校验，AutoDL 云端已关机；Step 5 双板环境复检与昇腾 `.om` 两例真机烟雾已通过，Jetson TensorRT 7.1 的 ONNX 兼容性待解决。**
+> 当前状态：**Step 1–4 全部完成并通过本机离线复现与 18/18 SHA-256 校验，AutoDL 云端已关机；Step 5 昇腾 NPU `.om` 三轮实测与 `0.5B Q4_K_M` ARM CPU 最小生成已通过，Jetson TensorRT 7.1 兼容性待解决。**
 > 说明：本文为公开脱敏的详细汇总版，不记录任何 IP、端口、凭据、私钥或本机绝对路径；逐次操作原稿见 [项目执行日志](10_execution_log.md)。
 
 ---
@@ -205,7 +205,7 @@
 
 - **本机复验**：`pytest` **111 passed, 5 skipped**（无 CUDA 跳过 PyTorch 测试）；`ruff check .` 全过；`ruff format --check`（54 文件）全过；`uv lock --check` 与 `python -m data_pipeline.validate_dataset` 全过；离线重跑 `eval.compare_runs` 与 `eval.summarize_step4_tables` **比特级 100% 复现**。
 - **公开仓库**：`Jcc-plus/EdgeNLU-KD` 已创建并推送，仅包含代码、配置、冻结清单、统计摘要与脱敏文档，排除 `artifacts/`、模型、数据与原始日志。
-- **Step 5（双板真机实测）**：双板连接与环境复检已完成；昇腾 `.om` 两例固定输入 argmax 全部一致，Jetson TensorRT 7.1 对原版与两次安全兼容改写的 ONNX 均解析失败，未生成 engine，详见[Step 5 最小烟雾结果](20_step5_smoke_results.md)。下一步先生成 TensorRT 7.1 兼容 ONNX，再单独验证兼容 CUDA 10.2 的 `llama.cpp`，通过后才进入表 3 正式测量。
+- **Step 5（双板真机实测）**：昇腾 NPU `.om` 已完成 5 条 Dev I/O 一致性与三轮 30 秒正式测量（P50 9.138 ms、P95 9.237 ms、106.97 req/s），ARM CPU 已用锁定的 `llama.cpp` 编译并完成 Q4_K_M 生成/吞吐烟雾；细节见[昇腾 Step 5 实测](21_ascend_step5_validation.md)。Jetson TensorRT 7.1 仍需兼容 ONNX，昇腾 CPU 的缓存与 P50/P95 正式协议尚未完成。
 - **Step 6（交付）**：绘制蒸馏消融、量化恢复与双板 Pareto 三图，补全 README 表 3/4 与简历复盘。
 
 ## 关联文档
