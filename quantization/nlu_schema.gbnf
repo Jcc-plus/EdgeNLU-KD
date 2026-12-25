@@ -1,0 +1,19 @@
+root ::= ws (single-obj | action-array) ws
+
+single-obj ::= "{" ws "\"intent\"" ws ":" ws (clarify-tail | reject-tail | action-tail) ws "}"
+
+clarify-tail ::= "\"clarify\"" ws "," ws "\"missing_slots\"" ws ":" ws string-list
+reject-tail ::= "\"reject\"" ws "," ws "\"slots\"" ws ":" ws "{" ws "}"
+action-tail ::= non-empty-string ws "," ws "\"slots\"" ws ":" ws slots-obj
+
+action-obj ::= "{" ws "\"intent\"" ws ":" ws non-empty-string ws "," ws "\"slots\"" ws ":" ws slots-obj ws "}"
+action-array ::= "[" ws action-obj (ws "," ws action-obj)* ws "]"
+
+slots-obj ::= "{" ws (slot-pair (ws "," ws slot-pair)*)? ws "}"
+slot-pair ::= non-empty-string ws ":" ws string
+string-list ::= "[" ws non-empty-string (ws "," ws non-empty-string)* ws "]"
+
+non-empty-string ::= "\"" char+ "\""
+string ::= "\"" char* "\""
+char ::= [^"\\\x00-\x1f] | "\\" (["\\/bfnrt] | "u" [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F])
+ws ::= [ \t\n\r]*

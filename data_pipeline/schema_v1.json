@@ -1,0 +1,35 @@
+{
+  "schema_version": "edge_nlu_schema_v1",
+  "base": {
+    "inform_attraction": [],
+    "request_attraction": [],
+    "inform_hotel": [],
+    "request_hotel": [],
+    "inform_restaurant": [],
+    "request_restaurant": [],
+    "set_alarm": ["time"],
+    "set_timer": ["duration"],
+    "set_ac": ["room", "temperature"],
+    "navigate": ["destination"],
+    "play_music": ["song"],
+    "send_message": ["contact", "content"],
+    "get_weather": ["city"],
+    "open_app": ["app"]
+  },
+  "dev_ood": {
+    "book_flight": ["destination", "date"],
+    "transfer_money": ["recipient", "amount"],
+    "translate_text": ["target_language", "text"]
+  },
+  "locked_test_ood": {
+    "inform_taxi": [],
+    "request_taxi": [],
+    "inform_metro": [],
+    "request_metro": []
+  },
+  "notes": {
+    "required_slots": "CrossWOZ requiredness is not inferred. Fixed lists are frozen only for self-authored intents.",
+    "travel_holdout": "All four travel intents are excluded from Train, Dev, calibration, stress and synthetic normal pools; they appear only in Locked Test OOD.",
+    "dev_ood": "Dev-only unseen intents are synthetic and excluded from Train and Locked Test."
+  }
+}

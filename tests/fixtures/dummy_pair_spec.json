@@ -1,0 +1,9 @@
+{
+  "pairs": [
+    {
+      "name": "dummy_candidate_vs_baseline",
+      "candidate": "../../artifacts/step1/dummy_candidate_per_sample.jsonl",
+      "baseline": "../../artifacts/step1/dummy_baseline_per_sample.jsonl"
+    }
+  ]
+}

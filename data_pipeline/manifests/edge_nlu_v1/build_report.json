@@ -1,0 +1,359 @@
+{
+  "allocation": {
+    "allocated_core_groups": 1418,
+    "calibration_groups": 200,
+    "dev_real_core": 412,
+    "locked_real_core": 626,
+    "locked_real_ood": 80,
+    "stress_groups": 100,
+    "train_real_asr": 1400,
+    "train_real_clean": 7601,
+    "train_synthetic_asr": 100,
+    "train_synthetic_clean": 899,
+    "unused_core_groups": 1213
+  },
+  "dataset_version": "edge_nlu_v1",
+  "schema_version": 1,
+  "sha256_index": {
+    "build_seed": "edge_nlu_v1_seed_20261224",
+    "dataset_files": {
+      "calibration": {
+        "bytes": 277881,
+        "path": "artifacts/datasets/edge_nlu_v1/calibration.jsonl",
+        "rows": 200,
+        "sha256": "9620377b1d573166a10ef1fd83b473e00e13aa91a5acad460ccf4c795fd0f8a8"
+      },
+      "dev": {
+        "bytes": 633474,
+        "path": "artifacts/datasets/edge_nlu_v1/dev.jsonl",
+        "rows": 500,
+        "sha256": "909583d3c328f60204384ea7aa243d3f128651527512dce164ab35ec6cd30e5a"
+      },
+      "locked_test": {
+        "bytes": 1085615,
+        "path": "artifacts/datasets/edge_nlu_v1/locked_test.jsonl",
+        "rows": 800,
+        "sha256": "dfe4342653c30097101c47e8be496d53a025d189e9b0fc8b6e14f61d59c1a9f1"
+      },
+      "stress": {
+        "bytes": 139275,
+        "path": "artifacts/datasets/edge_nlu_v1/stress.jsonl",
+        "rows": 100,
+        "sha256": "394c57828083357d6ed6288058d4af0c48fd7e68c40acabf9f1a7d63a462c914"
+      },
+      "train": {
+        "bytes": 13378015,
+        "path": "artifacts/datasets/edge_nlu_v1/train.jsonl",
+        "rows": 10000,
+        "sha256": "b1fa615e6c95fcdcea1b118f928cff5d0d6eaf1079b40d819a57049420c8e2c3"
+      }
+    },
+    "dataset_version": "edge_nlu_v1",
+    "manifest_files": {
+      "calibration": {
+        "bytes": 126994,
+        "path": "data_pipeline/manifests/edge_nlu_v1/calibration_manifest.jsonl",
+        "rows": 200,
+        "sha256": "2d50f9e5427af95bec24c3eacc42800e558281db4bb9f9a6fb499f6f02666f83"
+      },
+      "dev": {
+        "bytes": 311152,
+        "path": "data_pipeline/manifests/edge_nlu_v1/dev_manifest.jsonl",
+        "rows": 500,
+        "sha256": "8db78d43bd1df2d9c3ff249119a47cc0d17fc1e29cee2955a24b229b4817a8d3"
+      },
+      "locked_test": {
+        "bytes": 506674,
+        "path": "data_pipeline/manifests/edge_nlu_v1/locked_test_manifest.jsonl",
+        "rows": 800,
+        "sha256": "181328b78aa5a233bb05f7dc9f26cd67fc69aceb542f95aae8a703083f415f6e"
+      },
+      "stress": {
+        "bytes": 61998,
+        "path": "data_pipeline/manifests/edge_nlu_v1/stress_manifest.jsonl",
+        "rows": 100,
+        "sha256": "378c3d57160cc251991a80e12f6a94b93ccceddaf0ef708904b8d38c3c806a5e"
+      },
+      "train": {
+        "bytes": 6268881,
+        "path": "data_pipeline/manifests/edge_nlu_v1/train_manifest.jsonl",
+        "rows": 10000,
+        "sha256": "51f46b37a93e90daf45d1c53088269fe5cf3439d059e0f75d1233f65d4a43297"
+      }
+    },
+    "near_duplicate_threshold": 0.9,
+    "schema_version": 1
+  },
+  "source": {
+    "candidate_groups": 3729,
+    "candidate_rows": 45741,
+    "core_groups": 2551,
+    "crosswoz_revision": "df82c9fdff91b9b130f2d6b89110d3870ba6260e",
+    "crosswoz_rows_dropped_with_synthetic_group": 0,
+    "dialogues_loaded": 6012,
+    "heldout_travel_groups": 893,
+    "mapping_anomalies": {
+      "anomaly_count": 0,
+      "conflict_splits": 2210,
+      "emitted_actions": 71835,
+      "excluded_general": 13107,
+      "excluded_select": 2739,
+      "invalid_value": 0,
+      "malformed": 0,
+      "mapped_task_acts": 96824,
+      "total_acts": 112670,
+      "unmapped_act_type": 0,
+      "unmapped_domain": 0,
+      "unmapped_slot": 0
+    },
+    "skipped_none_gold": 6153,
+    "synthetic_groups": 285,
+    "synthetic_version": "edge_synthetic_v1",
+    "user_messages_loaded": 50813
+  },
+  "summary": {
+    "calibration": {
+      "by_construction": {
+        "original_crosswoz": 200
+      },
+      "by_schema": {
+        "base": 200
+      },
+      "by_source": {
+        "crosswoz": 200
+      },
+      "by_subset": {
+        "calibration": 200
+      },
+      "groups": 200,
+      "history_messages": {
+        "max": 4,
+        "mean": 2.68,
+        "median": 4.0,
+        "min": 0
+      },
+      "intent_counts": {
+        "inform_attraction": 57,
+        "inform_hotel": 53,
+        "inform_restaurant": 43,
+        "request_attraction": 64,
+        "request_hotel": 60,
+        "request_restaurant": 57
+      },
+      "query_characters": {
+        "max": 61,
+        "mean": 30.07,
+        "median": 29.0,
+        "min": 7
+      },
+      "rows": 200,
+      "with_history": 155
+    },
+    "dev": {
+      "by_construction": {
+        "clarify_template": 20,
+        "ood_template_generation": 24,
+        "original_crosswoz": 332,
+        "reject_template": 20,
+        "synthetic_asr": 80,
+        "template_generation": 24
+      },
+      "by_schema": {
+        "base": 476,
+        "dev_ood": 24
+      },
+      "by_source": {
+        "crosswoz": 412,
+        "self_authored": 88
+      },
+      "by_subset": {
+        "asr": 80,
+        "boundary": 40,
+        "id": 256,
+        "multi_turn": 100,
+        "ood": 24
+      },
+      "groups": 500,
+      "history_messages": {
+        "max": 4,
+        "mean": 2.684,
+        "median": 4.0,
+        "min": 0
+      },
+      "intent_counts": {
+        "book_flight": 8,
+        "get_weather": 3,
+        "inform_attraction": 64,
+        "inform_hotel": 34,
+        "inform_restaurant": 49,
+        "navigate": 3,
+        "open_app": 3,
+        "play_music": 3,
+        "request_attraction": 92,
+        "request_hotel": 100,
+        "request_restaurant": 121,
+        "send_message": 3,
+        "set_ac": 3,
+        "set_alarm": 3,
+        "set_timer": 3,
+        "transfer_money": 8,
+        "translate_text": 8
+      },
+      "query_characters": {
+        "max": 71,
+        "mean": 23.506,
+        "median": 21.0,
+        "min": 4
+      },
+      "rows": 500,
+      "with_history": 379
+    },
+    "locked_test": {
+      "by_construction": {
+        "clarify_template": 35,
+        "original_crosswoz": 506,
+        "reject_template": 35,
+        "synthetic_asr": 200,
+        "template_generation": 24
+      },
+      "by_schema": {
+        "base": 720,
+        "locked_test_ood": 80
+      },
+      "by_source": {
+        "crosswoz": 706,
+        "self_authored": 94
+      },
+      "by_subset": {
+        "asr": 200,
+        "boundary": 70,
+        "id": 300,
+        "multi_turn": 150,
+        "ood": 80
+      },
+      "groups": 800,
+      "history_messages": {
+        "max": 4,
+        "mean": 3.022,
+        "median": 4.0,
+        "min": 0
+      },
+      "intent_counts": {
+        "get_weather": 3,
+        "inform_attraction": 78,
+        "inform_hotel": 58,
+        "inform_metro": 40,
+        "inform_restaurant": 80,
+        "inform_taxi": 40,
+        "navigate": 3,
+        "open_app": 3,
+        "play_music": 3,
+        "request_attraction": 149,
+        "request_hotel": 158,
+        "request_metro": 39,
+        "request_restaurant": 178,
+        "request_taxi": 39,
+        "send_message": 3,
+        "set_ac": 3,
+        "set_alarm": 3,
+        "set_timer": 3
+      },
+      "query_characters": {
+        "max": 88,
+        "mean": 25.199,
+        "median": 22.0,
+        "min": 4
+      },
+      "rows": 800,
+      "with_history": 662
+    },
+    "stress": {
+      "by_construction": {
+        "original_crosswoz": 100
+      },
+      "by_schema": {
+        "base": 100
+      },
+      "by_source": {
+        "crosswoz": 100
+      },
+      "by_subset": {
+        "stress": 100
+      },
+      "groups": 100,
+      "history_messages": {
+        "max": 4,
+        "mean": 2.8,
+        "median": 4.0,
+        "min": 0
+      },
+      "intent_counts": {
+        "inform_attraction": 30,
+        "inform_hotel": 17,
+        "inform_restaurant": 25,
+        "request_attraction": 39,
+        "request_hotel": 20,
+        "request_restaurant": 33
+      },
+      "query_characters": {
+        "max": 72,
+        "mean": 29.6,
+        "median": 28.0,
+        "min": 6
+      },
+      "rows": 100,
+      "with_history": 83
+    },
+    "train": {
+      "by_construction": {
+        "clarify_template": 24,
+        "original_crosswoz": 7601,
+        "reject_template": 40,
+        "synthetic_asr": 1500,
+        "template_generation": 835
+      },
+      "by_schema": {
+        "base": 10000
+      },
+      "by_source": {
+        "crosswoz": 9001,
+        "self_authored": 999
+      },
+      "by_subset": {
+        "asr": 1500,
+        "train": 8500
+      },
+      "groups": 1316,
+      "history_messages": {
+        "max": 4,
+        "mean": 2.659,
+        "median": 4.0,
+        "min": 0
+      },
+      "intent_counts": {
+        "get_weather": 116,
+        "inform_attraction": 2336,
+        "inform_hotel": 2050,
+        "inform_restaurant": 2051,
+        "navigate": 26,
+        "open_app": 22,
+        "play_music": 22,
+        "request_attraction": 2891,
+        "request_hotel": 2736,
+        "request_restaurant": 2946,
+        "send_message": 355,
+        "set_ac": 331,
+        "set_alarm": 29,
+        "set_timer": 27
+      },
+      "query_characters": {
+        "max": 97,
+        "mean": 28.216,
+        "median": 26.0,
+        "min": 3
+      },
+      "rows": 10000,
+      "with_history": 7411
+    }
+  }
+}

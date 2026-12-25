@@ -1,0 +1,344 @@
+{
+  "schema_version": 1,
+  "frozen_at_utc": "2026-12-24T19:25:26.400831+00:00",
+  "dataset": {
+    "name": "edge_nlu_v1",
+    "train_path": "artifacts/datasets/edge_nlu_v1/train.jsonl",
+    "train_sha256": "b1fa615e6c95fcdcea1b118f928cff5d0d6eaf1079b40d819a57049420c8e2c3",
+    "dev_path": "artifacts/datasets/edge_nlu_v1/dev.jsonl",
+    "dev_sha256": "909583d3c328f60204384ea7aa243d3f128651527512dce164ab35ec6cd30e5a",
+    "locked_test_path": "artifacts/datasets/edge_nlu_v1/locked_test.jsonl",
+    "locked_test_sha256": "dfe4342653c30097101c47e8be496d53a025d189e9b0fc8b6e14f61d59c1a9f1",
+    "locked_test_n": 800,
+    "calibration_sha256": "9620377b1d573166a10ef1fd83b473e00e13aa91a5acad460ccf4c795fd0f8a8"
+  },
+  "eval_code_sha256": {
+    "eval/eval_nlu.py": "048f14f095c3bb0dcbefab5b86b5c99417a8f5eaadc294186b6b63b25445c538",
+    "eval/nlu_contract.py": "481357d90828eebde6f64ce64954ea25d3732ea10bfe97f968592e5bb2998274",
+    "eval/compare_runs.py": "b3768ab0708a472335a3a16acb4ad0d8d9a3bfb81b8e326c6902aafefe3dd1f8",
+    "eval/run_locked_test.py": "5953c4d151df5c6fd376365997ba8f431727a8007f5c822f1f31c073526321ea",
+    "training/prompting.py": "46858f33290aeb8fd175f50d3749d97985f3c510cd94cfbadf8b06d808c5cb6b",
+    "training/encoding.py": "e5404e9ec253c466b24a020ca151a4dc374be702ffeea5d5a0b3d0b20e663c9c",
+    "quantization/nlu_schema.gbnf": "47c22265361b643f1fc06ba232f5e9072d21be990c61bf536b30dcac1b11a618"
+  },
+  "llama_cpp_commit": "9c6a37dab2ee86d34a054ec69a984fc26c108d56",
+  "decoding": {
+    "do_sample": false,
+    "temperature": 0.0,
+    "top_k": 1,
+    "top_p": 1.0,
+    "repetition_penalty": 1.0,
+    "max_new_tokens": 128,
+    "seed": 0,
+    "cache_prompt": false,
+    "stop_strings": [
+      "<|im_end|>",
+      "<|endoftext|>"
+    ]
+  },
+  "dev_selections": {
+    "best_sft": "student_05b_lora_sft_v1",
+    "best_kd": "student_05b_reverse_kl_kd_v1",
+    "best_simpo": "student_05b_reverse_kl_simpo_v3",
+    "mother_05b_best": "student_05b_reverse_kl_simpo_v3",
+    "best_q4_tag": "q4_k_m_imatrix",
+    "best_q4_label": "Q4_K_M + imatrix",
+    "gbnf_admitted_best_q4": false,
+    "gbnf_best_q4_dev_delta_pp": 0.2,
+    "gbnf_admitted_q4_k_m": false,
+    "gbnf_q4_k_m_dev_delta_pp": 0.2
+  },
+  "gbnf_not_admitted": [
+    {
+      "label": "`0.5B` 最佳 Q4 (Q4_K_M + imatrix) + GBNF",
+      "reason": "Dev 未通过准入 (PF=2, ΔEM=+0.20 pp)"
+    },
+    {
+      "label": "`0.5B` 公共 Q4_K_M + GBNF",
+      "reason": "Dev 未通过准入 (PF=2, ΔEM=+0.20 pp)"
+    }
+  ],
+  "confirmatory_pairs": [
+    {
+      "name": "best_kd_vs_best_sft",
+      "candidate": "t1_05b_reverse_kl_kd",
+      "baseline": "t1_05b_lora_sft"
+    },
+    {
+      "name": "kd_simpo_vs_best_kd",
+      "candidate": "t1_05b_best_kd_simpo",
+      "baseline": "t1_05b_reverse_kl_kd"
+    },
+    {
+      "name": "q4_0_qat_vs_q4_0_ptq",
+      "candidate": "t2_05b_q4_0_qat_to_q4_0",
+      "baseline": "t2_05b_q4_0_rtn"
+    },
+    {
+      "name": "q4_k_m_imatrix_vs_q4_k_m",
+      "candidate": "t2_05b_q4_k_m_imatrix",
+      "baseline": "t2_05b_q4_k_m"
+    }
+  ],
+  "locked_test_runs": [
+    {
+      "run_id": "t1_teacher_7b_lora",
+      "label": "`Qwen2.5-7B` Teacher (LoRA)",
+      "table": 1,
+      "backend": "pytorch_zeroshot",
+      "model_path": "/root/rivermind-data/models/Qwen2.5-7B-Instruct",
+      "adapter_path": "/root/rivermind-data/runs/teacher_lora_e1_b2_ga8_v2/final_adapter",
+      "adapter_sha256": "d971a06ce3e16981da28da9de38e79d7127c2ef1c510d2c33b5aa5f9f83ff31b",
+      "batch_size": 16,
+      "max_new_tokens": 128,
+      "note": "教师参考值 (BF16+SDPA, rep_pen=1.0)"
+    },
+    {
+      "run_id": "t1_minirbt_h256",
+      "label": "判别式基线 (`MiniRBT-H256` 30ep)",
+      "table": 1,
+      "backend": "minirbt_pytorch",
+      "model_path": "/root/rivermind-data/models/minirbt-h256",
+      "checkpoint_path": "/root/rivermind-data/runs/dev_minirbt_h256_e30/best_model.pt",
+      "checkpoint_sha256": "b29f0c41b87710a1b911e44bcdaa0d001a1e5d08b640504cbc6f704868b05317",
+      "device": "cuda",
+      "note": "仅比较共同支持的子集"
+    },
+    {
+      "run_id": "t1_05b_base_fs5",
+      "label": "`Qwen2.5-0.5B-Instruct` 未微调 (Few-shot)",
+      "table": 1,
+      "backend": "pytorch_fewshot5",
+      "model_path": "/root/rivermind-data/models/Qwen2.5-0.5B-Instruct",
+      "batch_size": 32,
+      "max_new_tokens": 128,
+      "note": "未微调学生基线 (step2_fewshot5_v1)"
+    },
+    {
+      "run_id": "t1_15b_base_fs5",
+      "label": "`Qwen2.5-1.5B-Instruct` 未微调 (Few-shot)",
+      "table": 1,
+      "backend": "pytorch_fewshot5",
+      "model_path": "/root/rivermind-data/models/Qwen2.5-1.5B-Instruct",
+      "batch_size": 16,
+      "max_new_tokens": 128,
+      "note": "跨尺寸未微调基线 (step2_fewshot5_v1)"
+    },
+    {
+      "run_id": "t1_05b_lora_sft",
+      "label": "`Qwen2.5-0.5B` LoRA SFT",
+      "table": 1,
+      "backend": "pytorch_zeroshot",
+      "model_path": "/root/rivermind-data/models/Qwen2.5-0.5B-Instruct",
+      "adapter_path": "/root/rivermind-data/runs/student_05b_lora_sft_v1/final_adapter",
+      "adapter_sha256": "7a9b96148b770aeaa461c9da488d7ef29b321e1427fef6e7127b156e12bc5836",
+      "batch_size": 32,
+      "max_new_tokens": 128,
+      "note": "Best SFT (Dev 选型)"
+    },
+    {
+      "run_id": "t1_05b_full_sft",
+      "label": "`Qwen2.5-0.5B` Full SFT",
+      "table": 1,
+      "backend": "pytorch_zeroshot",
+      "model_path": "/root/rivermind-data/runs/student_05b_full_sft_v1/final_model",
+      "batch_size": 32,
+      "max_new_tokens": 128,
+      "note": "全参 SFT 对照"
+    },
+    {
+      "run_id": "t1_05b_forward_kl_kd",
+      "label": "`Qwen2.5-0.5B` Forward-KL KD",
+      "table": 1,
+      "backend": "pytorch_zeroshot",
+      "model_path": "/root/rivermind-data/models/Qwen2.5-0.5B-Instruct",
+      "adapter_path": "/root/rivermind-data/runs/student_05b_forward_kl_kd_v1/final_adapter",
+      "adapter_sha256": "0ee2aafc6f0f211c627d84ed7c382e9c38cade1f6e72492627edf076f28d49f8",
+      "batch_size": 32,
+      "max_new_tokens": 128,
+      "note": "Top-64 + Tail (T=2.0, α=0.5)"
+    },
+    {
+      "run_id": "t1_05b_reverse_kl_kd",
+      "label": "`Qwen2.5-0.5B` Reverse-KL KD",
+      "table": 1,
+      "backend": "pytorch_zeroshot",
+      "model_path": "/root/rivermind-data/models/Qwen2.5-0.5B-Instruct",
+      "adapter_path": "/root/rivermind-data/runs/student_05b_reverse_kl_kd_v1/final_adapter",
+      "adapter_sha256": "8c2f42551b875dd6fd78d485cd10cb756fe2e9835cff4572275db0ac49d0b03e",
+      "batch_size": 32,
+      "max_new_tokens": 128,
+      "note": "Best KD (Dev 选型)"
+    },
+    {
+      "run_id": "t1_05b_best_kd_simpo",
+      "label": "`Qwen2.5-0.5B` Best KD + SimPO (`v3`)",
+      "table": 1,
+      "backend": "pytorch_zeroshot",
+      "model_path": "/root/rivermind-data/models/Qwen2.5-0.5B-Instruct",
+      "adapter_path": "/root/rivermind-data/runs/student_05b_reverse_kl_simpo_v3/final_adapter",
+      "adapter_sha256": "64343fc566aeb1650be2a0ceed2cbf248754be7ff9290fab5c2e877584e32aa6",
+      "batch_size": 32,
+      "max_new_tokens": 128,
+      "note": "0.5B Best 量化母版 (bo=1, sft_w=1.0, lr=5e-6)"
+    },
+    {
+      "run_id": "t2_05b_best_fp16",
+      "label": "`0.5B` Best FP16",
+      "table": 2,
+      "backend": "llama_cpp_gguf",
+      "gguf_path": "/root/rivermind-data/quant/gguf/05b_best_f16.gguf",
+      "gguf_sha256": "91a342dc6a80c32dcdee934b52b303d00ea0f6aeae3678584766fb1cec645230",
+      "tokenizer_path": "/root/rivermind-data/runs/mother_05b_best_merged",
+      "prompt_mode": "zero_shot",
+      "ngl": 99,
+      "ctx_size": 4096,
+      "max_new_tokens": 128,
+      "note": "GGUF 无损参考基准"
+    },
+    {
+      "run_id": "t2_05b_matched_fp16_ctrl",
+      "label": "`0.5B` 同步数 FP16 对照",
+      "table": 2,
+      "backend": "llama_cpp_gguf",
+      "gguf_path": "/root/rivermind-data/quant/gguf/05b_matched_fp16_ctrl_f16.gguf",
+      "gguf_sha256": "3598e9120721ab5054c0fe141a18a67ed1151ccacd5c7964e49d2d018f82047d",
+      "tokenizer_path": "/root/rivermind-data/runs/mother_05b_best_merged",
+      "prompt_mode": "zero_shot",
+      "ngl": 99,
+      "ctx_size": 4096,
+      "max_new_tokens": 128,
+      "note": "同起点 100 步 lr=1.5e-6 无伪量化"
+    },
+    {
+      "run_id": "t2_05b_matched_fp16_to_q4_0",
+      "label": "`0.5B` 同步数 FP16 对照 → Q4_0",
+      "table": 2,
+      "backend": "llama_cpp_gguf",
+      "gguf_path": "/root/rivermind-data/quant/gguf/05b_matched_fp16_ctrl_to_q4_0.gguf",
+      "gguf_sha256": "c018453671612f55ac39f3e0d76e496bbeeef4874dfbd2b7da0735c8b71912be",
+      "tokenizer_path": "/root/rivermind-data/runs/mother_05b_best_merged",
+      "prompt_mode": "zero_shot",
+      "ngl": 99,
+      "ctx_size": 4096,
+      "max_new_tokens": 128,
+      "note": "与 QAT → Q4_0 区分训练与伪量化贡献"
+    },
+    {
+      "run_id": "t2_05b_q8_0",
+      "label": "`0.5B` Q8_0",
+      "table": 2,
+      "backend": "llama_cpp_gguf",
+      "gguf_path": "/root/rivermind-data/quant/gguf/05b_best_q8_0.gguf",
+      "gguf_sha256": "564726d0f94f01dc6b3537a3d4b834a2aacc14aa167ad5b4cbfa673b1e127521",
+      "tokenizer_path": "/root/rivermind-data/runs/mother_05b_best_merged",
+      "prompt_mode": "zero_shot",
+      "ngl": 99,
+      "ctx_size": 4096,
+      "max_new_tokens": 128,
+      "note": "8-bit PTQ 对照"
+    },
+    {
+      "run_id": "t2_05b_q4_0_rtn",
+      "label": "`0.5B` Q4_0 (RTN)",
+      "table": 2,
+      "backend": "llama_cpp_gguf",
+      "gguf_path": "/root/rivermind-data/quant/gguf/05b_best_q4_0.gguf",
+      "gguf_sha256": "5224f652c5c2adea324392e815af1678c3d79be9e6251040ebf7cf4faf738d5c",
+      "tokenizer_path": "/root/rivermind-data/runs/mother_05b_best_merged",
+      "prompt_mode": "zero_shot",
+      "ngl": 99,
+      "ctx_size": 4096,
+      "max_new_tokens": 128,
+      "note": "朴素 INT4 基线"
+    },
+    {
+      "run_id": "t2_05b_q4_0_qat_to_q4_0",
+      "label": "`0.5B` Q4_0-QAT → Q4_0",
+      "table": 2,
+      "backend": "llama_cpp_gguf",
+      "gguf_path": "/root/rivermind-data/quant/gguf/05b_qat_q4_0_to_q4_0.gguf",
+      "gguf_sha256": "b177880e7af111c47f550bd338f15ba83f896a3de3aca80a79a0dcc1b9bbf5c6",
+      "tokenizer_path": "/root/rivermind-data/runs/mother_05b_best_merged",
+      "prompt_mode": "zero_shot",
+      "ngl": 99,
+      "ctx_size": 4096,
+      "max_new_tokens": 128,
+      "note": "block-32 比特级对齐 STE QAT (100 步 lr=1.5e-6)"
+    },
+    {
+      "run_id": "t2_05b_q4_k_m",
+      "label": "`0.5B` Q4_K_M",
+      "table": 2,
+      "backend": "llama_cpp_gguf",
+      "gguf_path": "/root/rivermind-data/quant/gguf/05b_best_q4_k_m.gguf",
+      "gguf_sha256": "df1b02f8a41ebc0720acfc9c97187f392382a55be64cc525e6ede3fe8289a99c",
+      "tokenizer_path": "/root/rivermind-data/runs/mother_05b_best_merged",
+      "prompt_mode": "zero_shot",
+      "ngl": 99,
+      "ctx_size": 4096,
+      "max_new_tokens": 128,
+      "note": "双板公共量化基线"
+    },
+    {
+      "run_id": "t2_05b_q4_k_m_imatrix",
+      "label": "`0.5B` Q4_K_M + `imatrix`",
+      "table": 2,
+      "backend": "llama_cpp_gguf",
+      "gguf_path": "/root/rivermind-data/quant/gguf/05b_best_q4_k_m_imatrix.gguf",
+      "gguf_sha256": "4e9ae83b01e1b5d8865db145ede323a99a4ca3cc5ab6465275785b2242b4e5c0",
+      "tokenizer_path": "/root/rivermind-data/runs/mother_05b_best_merged",
+      "prompt_mode": "zero_shot",
+      "ngl": 99,
+      "ctx_size": 4096,
+      "max_new_tokens": 128,
+      "note": "Train 衍生 200 条校准矩阵"
+    },
+    {
+      "run_id": "t2_15b_base_q4_k_m",
+      "label": "`1.5B` 未微调 Instruct Q4_K_M",
+      "table": 2,
+      "backend": "llama_cpp_gguf",
+      "gguf_path": "/root/rivermind-data/quant/gguf/15b_base_q4_k_m.gguf",
+      "gguf_sha256": "a3502255c6595f7d02b2b2254266b57e6d7a2b9ced269e6bb16434dd25abc3a3",
+      "tokenizer_path": "/root/rivermind-data/models/Qwen2.5-1.5B-Instruct",
+      "prompt_mode": "few_shot5",
+      "ngl": 99,
+      "ctx_size": 4096,
+      "max_new_tokens": 128,
+      "note": "跨尺寸端侧精度参考 (step2_fewshot5_v1)"
+    }
+  ],
+  "table3_board_configs": {
+    "minirbt_onnx_dynamic": {
+      "file": "minirbt_h256.onnx",
+      "sha256": "4e4c5070f64c8ece9bd3a8c6e588d51ed908753486fdff38912f740de18c97f6"
+    },
+    "minirbt_onnx_static192": {
+      "file": "minirbt_h256_static192.onnx",
+      "sha256": "02d1411d1899966e92f8fcdb22f990641befe55c9e24c84a85e99c4f36b9f9ad"
+    },
+    "minirbt_ascend_fp16_om": {
+      "file": "minirbt_h256_fp16.om",
+      "sha256": "16f244bcd52b36197d1f450077793c7852bf2d76ab66f07d4840dc78c12d651f"
+    },
+    "05b_f16_gguf": {
+      "file": "05b_best_f16.gguf",
+      "sha256": "91a342dc6a80c32dcdee934b52b303d00ea0f6aeae3678584766fb1cec645230"
+    },
+    "05b_q8_0_gguf": {
+      "file": "05b_best_q8_0.gguf",
+      "sha256": "564726d0f94f01dc6b3537a3d4b834a2aacc14aa167ad5b4cbfa673b1e127521"
+    },
+    "05b_q4_k_m_gguf": {
+      "file": "05b_best_q4_k_m.gguf",
+      "sha256": "df1b02f8a41ebc0720acfc9c97187f392382a55be64cc525e6ede3fe8289a99c",
+      "gbnf_enabled_default": false,
+      "gbnf_admitted_extra_row": false
+    },
+    "15b_q4_k_m_gguf": {
+      "file": "15b_base_q4_k_m.gguf",
+      "sha256": "a3502255c6595f7d02b2b2254266b57e6d7a2b9ced269e6bb16434dd25abc3a3"
+    }
+  }
+}
