@@ -8,7 +8,7 @@
 - 所有增量执行摘要统一记录在[项目执行日志](10_execution_log.md)，原始机器日志位于 `artifacts/logs/`。
 - 项目状态：已有可追溯的教师准入、四组 P0 学生、SimPO、量化与 Locked Test 结果；尚无 Step 5 双板延迟、内存和能耗测量结果。
 - 目标硬件已由用户确认：昇腾 310B 4 GB 可用；第二块板实际为 TW-T600，32 GB LPDDR4x、Volta GPU、8 核 Carmel CPU，不再按 8 GB Jetson Xavier NX 设计实验。
-- 仓库状态：公开 GitHub 目标为 `Jcc-plus/EdgeNLU-KD`；大型数据和模型产物继续由 Git 忽略，实际推送结果以[项目执行日志](10_execution_log.md)末尾记录为准。
+- 仓库状态：已发布到公开 GitHub 仓库 [`Jcc-plus/EdgeNLU-KD`](https://github.com/Jcc-plus/EdgeNLU-KD)；大型数据和模型产物继续由 Git 忽略。
 - 已完成范围：Step 1–4 的代码、冻结配置、统计结果和本地备份校验；Step 5 板端部署测量与 Step 6 最终图表/交付仍待完成。
 
 ## 2. 本机环境基线

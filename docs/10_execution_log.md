@@ -270,3 +270,13 @@
 - **再次验证**：`pytest` **111 passed, 5 skipped**，`ruff check .`、`uv lock --check` 与 11,600 条数据集校验全部通过；Git 忽略状态确认 `.venv/`、缓存和 `artifacts/` 不会进入提交。
 - **机器日志**：`artifacts/logs/2026-12-25/github-publish-preflight.log`。
 - **下一步**：创建公开仓库，完成 GitHub 设备登录后建立 remote、首次 commit 和 push；推送结果将追加记录。
+
+## 2026-12-25 11:04–11:05｜公开 GitHub 仓库发布
+
+- **认证**：用户完成 GitHub 设备授权；Git Credential Manager 确认账户为 `Jcc-plus`，凭据未写入项目。
+- **创建仓库**：通过 GitHub API 创建公开仓库 `Jcc-plus/EdgeNLU-KD`，默认分支 `main`。
+- **首次提交**：`85f2185e7e6197c5b36a07bb0edf7599c32b319e`，提交信息 `feat: add EdgeNLU-KD distillation and quantization pipeline`，包含 122 个公开文件。
+- **推送**：添加 `origin = https://github.com/Jcc-plus/EdgeNLU-KD.git`，`main -> origin/main` 推送成功并设置 upstream。
+- **远端核验**：GitHub API 确认仓库 `visibility=public`、默认分支 `main`、远端 HEAD 与本地提交 SHA 一致；远端树 135 个条目，未截断，未发现 `artifacts/`、模型目录或 GGUF/ONNX/OM/Engine 等大型产物，README 与 `results/frozen_runs.json` 均存在。
+- **仓库地址**：<https://github.com/Jcc-plus/EdgeNLU-KD>。
+- **机器日志**：`artifacts/logs/2026-12-25/github-publish-preflight.log`。
