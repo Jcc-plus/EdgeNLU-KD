@@ -259,6 +259,34 @@
 - **敏感扫描**：未发现私钥块、GitHub token 或明文密码赋值；未找到凭据类文件名。但 `docs/10_execution_log.md` 含云端公网地址、端口、IP 和安全事件供应商细节，适合保留在私有仓库，公开仓库发布前应脱敏。
 - **建议**：当前项目尚缺 Step 5/6，优先创建私有仓库；若要公开，则先脱敏事故环境信息并修正已发现的 Step 4 报告哈希笔误。
 - **机器日志**：`artifacts/logs/2026-12-25/github-publish-preflight.log`。
+
+## 2026-12-25 18:04–18:07｜Step 5 双板重新连接与环境复检
+
+- **阶段**：Step 5 前置检查；只读系统/工具链检查，未安装软件、未跑模型推理或压测。
+- **昇腾**：`atlas` 直连恢复；实测 Atlas 200I A2 / Ascend 310B4、4 核、Ubuntu 22.04.5、系统内存 3.4 GiB（可用 2.6 GiB）、NPU 内存 3513 MB、根分区剩余 14 GB、8 GiB Swap 未使用；CANN `7.0.RC1` / `7.0.0.5.242` 与 `atc` 正常；NPU 健康且空载约 6.8–6.9 W、41℃、AI Core 0%、NPU 内存占用 44%。可直接进入 `.om` 最小加载验证。
+- **Jetson 连接**：USB RNDIS/NCM、串口和 SSH 已上线；RNDIS 地址会短暂丢失后恢复，本次通过显式绑定源地址完成登录。密码仅为交互认证，未写入日志。
+- **Jetson 硬件**：设备树型号 `Jetson-AGX-T609-GMSL2-SENYUN`，兼容 `nvidia,galen` / `jetson-xavier` / `tegra194`；`jetson_release` 报 AGX Xavier `[16GB]`、Module P2888-0001、GPU `sm_72`，启动配置 TNSPEC 为 `2888-400-0004`，而内核 `MemTotal` 为 32,695,256 kB（约 31.18 GiB）且 `free -h` 报 31 GiB。保留 16 GB 软件标识与 32 GB 实测内存的冲突，按实测写报告，不在软件层断言厂商型号字符串。
+- **Jetson 环境**：JetPack 4.5 / L4T 32.5.0、Ubuntu 18.04.6、8 核 Carmel、CUDA 10.2.89、cuDNN 8.0.0.180、TensorRT 7.1.3.0、Python 3.6.9、GCC 7.5、CMake 3.10.2；477 GB NVMe 根分区可用约 324 GB，eMMC 可用约 7.5 GB；`trtexec` 与 Python TensorRT 可导入；未安装 ONNX/ONNX Runtime/PyTorch。
+- **Jetson 模式与遥测**：当前 `MODE_30W_ALL`，共支持 `MAXN`、10W、15W、30W_ALL/6CORE/4CORE/2CORE、15W_DESKTOP 八档；GPU `sm_72`，硬件频率最高 1377 MHz，但 30W_ALL 上限约 905 MHz。`tegrastats` 可读温度与内存，当前无 `VDD_*` 电源轨；INA3221 节点存在但未暴露 hwmon 字段，因此现有权限下无法计算能耗。`PMIC@100C` 与其余 25.5–27.5℃ 不一致，按可疑哨兵值记录。
+- **风险评估**：Jetson 的 CUDA 10.2 / TensorRT 7.1 / GCC 7.5 可能不兼容 Step 4 在 CUDA 13 上构建的 `llama.cpp` 及 opset-14 ONNX；需先做 `.om`/TensorRT/`llama.cpp` 三个最小烟雾验证，再进入缓存和正式测量。
+- **产物**：`docs/19_step5_board_preflight.md`、`artifacts/logs/2026-12-25/step5-board-recheck-ascend.log`、`artifacts/logs/2026-12-25/step5-board-recheck-jetson.log`、`artifacts/logs/2026-12-25/step5-board-recheck-jetson-supplement.log`、`artifacts/logs/2026-12-25/step5-board-recheck-jetson-power.log`。
+- **文档同步**：保留用户已加入的浓缩日志内容，仅更新其中过时的 Step 0、公开仓库与 Step 5 状态，并在 README 增加本报告入口；未创建新的 commit/push。
+
+## 2026-12-25 18:13–18:39｜Step 5 最小烟雾：Ascend `.om` 通过，Jetson TensorRT 7.1 兼容性受阻
+
+- **范围与安全**：只做板端最小烟雾。昇腾所有临时文件放在专用 `/tmp`，Jetson 仅在新建 `/tmp/edge_nlu_step5_smoke_jetson_20261225T1820` 目录写入，日志回传后删除；未安装软件、未改 CUDA/TensorRT/JetPack/nvpmodel、未覆盖原有模型或项目文件；Jetson 密码未写入项目日志。
+- **昇腾实现**：新增 `deploy_ascend310b/ascendcl_smoke.cpp`，在板上以现有 CANN 头文件/库编译，按模型输入名构造 3×1536 B 输入，输出规范化保存 44 B intent logits 与 31,488 B slot logits；ATC 实际输出名带前缀，运行器已适配。编译使用 `-Wall -Wextra -Wpedantic` 无警告。
+- **昇腾运行**：
+  - `dev_asr_0001` 由 pyACL 运行，intent argmax `1/1`、槽位 `18/18`，一次直接 `execute` 约 9.17 ms；重复运行结果一致，`total≈1.38–1.39 s` 为进程全生命周期，不作为正式性能。
+  - `dev_asr_0003` 由 C++ AscendCL 运行，模型加载成功，intent argmax `2/2`、有效槽位 `30/30`，输出全部有限；intent max/mean abs diff 为 `0.004711 / 0.000863`，有效槽位 max/mean abs diff 为 `0.037773 / 0.001309`。
+  - 运行前后 Swap 均为 0 B，NPU 内存约 1923–1925 MB，NPU 6.7–6.9 W / 41℃，无 ACL 错误；两次运行结果与本地 ONNX Runtime 参考一致。
+- **Jetson TensorRT 原始模型**：运行系统自带 `trtexec`（TensorRT 7.1.3 / CUDA 10.2 / `sm_72`）。原始静态 ONNX（SHA-256 `02d1411d...6f9ad`）解析失败，`GreaterOrEqual` 无 importer，同时报 `(Unnamed Layer* 27) [Constant]: constant weights has count 0 but 1 was expected`；未生成 engine。
+- **Jetson 兼容尝试**：在主机临时生成 compat v1（折叠常量 `GreaterOrEqual`）和 compat v2（再把 56 个 zero-D float Constant 规范为 `[1]`）；v2 通过 ONNX checker，ONNX Runtime 对归档 5 个固定输入验证 intent 5/5、槽位 125/125 argmax 一致，最大差异约 `1e-5`。但 TensorRT 7.1 仍在 `/encoder/ConstantOfShape`→`/encoder/And` 的零维常量形状处理上失败，说明仅修一个算子不够。
+- **连接/清理**：USB RNDIS DHCP 会周期性掉线，长连接被 reset；改用 `nohup setsid` 在板端后台运行并通过短连接收日志。已核验没有剩余 `trtexec` 进程，`/home/nvidia` 未出现 TensorRT cache 或 engine；所有远程临时目录已删除。没有创建 Jetson engine，也没有运行模型推理。
+- **本地依赖审计**：临时 `onnx/onnxruntime` 验证使用了镜像源，曾使 `uv.lock` 的下载 URL 被重写；最终已从 Git HEAD 恢复，工作区 `uv.lock` 与提交版本无差异，项目依赖版本没有变化。
+- **产物**：`docs/20_step5_smoke_results.md`、`deploy_ascend310b/ascendcl_smoke.cpp`、`artifacts/step5/smoke/ascend/dev_asr_0003/comparison.json`、`artifacts/step5/smoke/jetson/compat_v2_onnx_report.json`、`artifacts/logs/2026-12-25/step5-ascend-om-smoke.log`、`jetson-trtexec-build-original-remote.log`、`jetson-trtexec-build-compat-v2-verbose-remote.log`、`step5-jetson-tmp-cleanup.log`。
+- **下一步**：在主机/云端生成面向 TensorRT 7.1 的静态兼容 ONNX（较旧 PyTorch exporter/opset 11–12，或显式重写 attention-mask 子图）并验证后再次在 Jetson 上构建；`llama.cpp` 的 CUDA 10.2 兼容验证单列进行。
+- **下一步**：先写最小板端运行代码并验证 Ascend FP16 `.om`；同时在 Jetson 上测试 TensorRT 7.1 构建与 CUDA 10.2 兼容的 `llama.cpp`。
 - **当前状态**：等待用户确认 GitHub 仓库 URL/名称、公开或私有、提交者姓名与邮箱，并完成 GitHub 登录授权；尚未创建 commit 或 remote。
 
 ## 2026-12-25 11:00–11:03｜公开仓库发布准备

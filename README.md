@@ -1,6 +1,6 @@
 # EdgeNLU-KD：面向端侧 NLU 的轻量大模型蒸馏、量化与异构部署
 
-**状态：Step 1 数据基线、Step 2 教师准入与缓存、Step 3 SFT/KD/SimPO 与 MiniRBT 重训、Step 4 量化/冻结/Locked Test（n=800）终评、Ascend `.om` 交叉编译及 18/18 SHA-256 本机备份均已完成，AutoDL 云端已关机。下一步为 Step 5 双板真机实测。**
+**状态：Step 1 数据基线、Step 2 教师准入与缓存、Step 3 SFT/KD/SimPO 与 MiniRBT 重训、Step 4 量化/冻结/Locked Test（n=800）终评、Ascend `.om` 交叉编译及 18/18 SHA-256 本机备份均已完成，AutoDL 云端已关机；Step 5 已完成双板环境复检与昇腾 `.om` 真机烟雾，Jetson TensorRT 7.1 的 ONNX 兼容性待解决。**
 
 **核心终评结果（Locked Test n=800，唯一一次运行）**：`0.5B Best KD + SimPO (v3)` 全集 EM **72.12%**（ID EM **94.33%**、ASR EM **88.50%**、Clarify F1 **75.32%**，相对 `reverse_kd` **`+7.37 pp`**, Holm **`p=0.000655`** 显著正向提升）；`0.5B Q4_K_M + imatrix`（379.4 MB）**72.38%**（较 FP16 零掉点）；`0.5B Q4_K_M` 公共基线 **71.38%**；`1.5B` 未微调 `Q4_K_M` **5.88%**。详见 [Step 3B 报告](docs/16_step3_simpo_and_mother_selection.md) 与 [Step 4 终评报告](docs/17_step4_quantization_and_locked_test_results.md)。
 
@@ -63,6 +63,9 @@ Train 计划 8,000–12,000 条，Dev 500–800 条，Locked Test 800 条。**�
 | [Step 3 P0 Dev 结果](docs/15_step3_p0_dev_results.md) | 四组 P0 对比、配对统计、`clarify` 坍缩诊断与 SimPO 下一步 |
 | [Step 3B SimPO 与母版选型](docs/16_step3_simpo_and_mother_selection.md) | MiniRBT 30 轮与双 ONNX、930 对 Train 错例挖掘、SimPO 三轮消融与 FP32 合并校验 |
 | [Step 4 量化与终评报告](docs/17_step4_quantization_and_locked_test_results.md) | `repetition_penalty` 根因修复、Q4_0 比特级对齐、表 1/2 与四组确认性检验 |
+| [浓缩执行日志](docs/18_condensed_execution_log.md) | Step 0–4 里程碑、终评核心数据、排障/事故摘要与下一步 |
+| [Step 5 双板环境复检](docs/19_step5_board_preflight.md) | 昇腾 310B4 与 T609/AGX Xavier 32 GB 的现场环境、工具链、功耗模式、遥测与最小烟雾前检查 |
+| [Step 5 最小烟雾结果](docs/20_step5_smoke_results.md) | 昇腾 `.om` 两例真机一致性与 Jetson TensorRT 7.1 ONNX 兼容性失败定位 |
 
 > 简历标题可沿用项目名；偏硬件岗位可用“端侧轻量语言模型白盒蒸馏、量化与昇腾 310B / TW-T600 部署”。仅写入有日志支持的已完成工作。
 

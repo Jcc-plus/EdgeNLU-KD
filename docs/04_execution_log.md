@@ -4,9 +4,9 @@
 
 ## 1. 当前状态
 
-- 当前阶段：Step 1 数据与评测、Step 2 教师与缓存、Step 3 SFT/KD/SimPO、Step 4 量化/冻结/Locked Test 单次终评已完成；项目已到 Step 5 双板真机入口。昇腾 310B 的 Step 0 体检已完成，TW-T600/Jetson 仅完成 USB 发现，尚未登录认证。
+- 当前阶段：Step 1–4 和 Step 5 双板环境复检完成；昇腾 FP16 `.om` 的最小真机烟雾已通过，Jetson TensorRT 7.1 当前不能解析 PyTorch 2.12/opset-14 静态 ONNX，需先解决导出兼容性问题；`llama.cpp` 烟雾尚未开始。
 - 所有增量执行摘要统一记录在[项目执行日志](10_execution_log.md)，原始机器日志位于 `artifacts/logs/`。
-- 项目状态：已有可追溯的教师准入、四组 P0 学生、SimPO、量化与 Locked Test 结果；尚无 Step 5 双板延迟、内存和能耗测量结果。
+- 项目状态：已有可追溯的教师准入、四组 P0 学生、SimPO、量化与 Locked Test 结果；昇腾 `.om` 已有两例真机输出一致性验证；尚无 Jetson engine，也没有正式 Step 5 延迟、内存和能耗结果。
 - 目标硬件已由用户确认：昇腾 310B 4 GB 可用；第二块板实际为 TW-T600，32 GB LPDDR4x、Volta GPU、8 核 Carmel CPU，不再按 8 GB Jetson Xavier NX 设计实验。
 - 仓库状态：已发布到公开 GitHub 仓库 [`Jcc-plus/EdgeNLU-KD`](https://github.com/Jcc-plus/EdgeNLU-KD)；大型数据和模型产物继续由 Git 忽略。
 - 已完成范围：Step 1–4 的代码、冻结配置、统计结果和本地备份校验；Step 5 板端部署测量与 Step 6 最终图表/交付仍待完成。
@@ -76,7 +76,7 @@
 - [x] 记录 TW-T600 厂商参数并撤销 Xavier NX 8 GB / 10–20 W 假设。
 - [x] 确认当前没有新增外接功率计预算要求。
 - [x] 连接昇腾 310B，记录精确 SoC、内存、存储、CANN、工具链、温度与功耗字段。
-- [ ] 连接 TW-T600，记录实际模块、L4T/JetPack、CUDA、TensorRT、存储、功率模式、温度、频率和遥测字段。
+- [x] 连接 Jetson/TW-T600，记录 T609 GMSL2 载板、32 GB 可见内存、L4T R32.5 / JetPack 4.5、CUDA 10.2、TensorRT 7.1、存储、功率模式与温度；保留 16 GB/32 GB 软件标识冲突及电源轨缺失边界，详见[Step 5 双板环境复检](19_step5_board_preflight.md)。
 - [ ] 根据两块板的板端结果固定表 3 的真实主模式并更新技术设计。
 
 TW-T600 暂不可查不阻塞本机 Step 1；在 Step 5 前必须补齐板端体检并把候选参数替换为实测结果，不能把厂商参数写成实测结论。
