@@ -1,7 +1,7 @@
-# 18｜EdgeNLU-KD 详细浓缩执行日志（Step 0 – Step 4）
+# 18｜EdgeNLU-KD 详细浓缩执行日志（Step 0 – Step 5 后续）
 
-> 时间范围：2026-12-24 14:57 – 2026-12-25 11:03（UTC+08:00）
-> 当前状态：**Step 1–4 全部完成并通过本机离线复现与 18/18 SHA-256 校验，AutoDL 云端已关机；Step 5 昇腾 NPU `.om` 三轮实测与 `0.5B Q4_K_M` ARM CPU 最小生成已通过，Jetson TensorRT 7.1 兼容性待解决。**
+> 时间范围：2026-12-24 14:57 – 2026-12-26 10:15（UTC+08:00）
+> 当前状态：**Step 1–4 全部完成并通过本机离线复现与 18/18 SHA-256 校验，AutoDL 已关机；Step 5 昇腾 310B4 分支收口（`MiniRBT` NPU `.om` 三轮正式实测 + 24 层 `Qwen2.5-0.5B` 原生 NPU `.om` 双 Bug 修复/100-req 压测/Dev-500 99.40% 对齐 + ARM CPU 烟雾与短探针归档）；ARM CPU 长压测由用户决定不执行，`TW-T600 / T609` 暂停；已进入 Step 6 最终交付。**
 > 说明：本文为公开脱敏的详细汇总版，不记录任何 IP、端口、凭据、私钥或本机绝对路径；逐次操作原稿见 [项目执行日志](10_execution_log.md)。
 
 ---
@@ -18,6 +18,9 @@
 | **Step 3** | 12-24 19:27–12-25 02:48 | SDPA/lm_head 加速、P0 四组学生、MiniRBT 30ep + 双 ONNX、SimPO 三轮消融与母版合并 | 已完成 |
 | **Step 4** | 12-25 02:48–10:18 | `llama.cpp` CUDA 编译、9 个 GGUF、`Q4_0` 比特级校验、CANN `.om`、冻结清单、Locked Test 唯一终评、18/18 备份校验与关机 | 已完成 |
 | **复核与发布** | 12-25 10:54–11:05 | 全量离线复现、脱敏、哈希笔误修正、`Jcc-plus/EdgeNLU-KD` 公开仓库创建与推送 | 已完成 / 进入 Step 5 |
+| **Step 5 后续：Qwen 昇腾原型** | 12-25 22:18–12-26 01:38 | Qwen2.5-0.5B 两层 `.om` POC；MatMul-mean 修复 S64 跨行异常；三链路真实 KV Decode 与负对照；单 OM 动态档位回归；工单附件打包 | 已完成（归档至 `poc_debug/`） |
+| **Step 5 收口：24L 原生 NPU `.om`** | 12-26 01:40–10:15 | `--external-embed` + L1-Scaled `MatMulMean` 修复 Massive Activation 溢出；Gate 1–3；Phase C 100-req 压测；全量 Dev-500 `99.40%` 对齐；ARM CPU 短探针归档 | 已完成（见[23 号报告](23_ascend_qwen25_05b_om_deployment.md)） |
+| **Step 6 最终交付** | 12-26 10:15–10:26 | 三张结果图、表 1–4 汇总、README 与实验总结报告 | 已完成（见[24 号报告](24_step6_final_summary.md)） |
 
 ---
 
@@ -205,8 +208,77 @@
 
 - **本机复验**：`pytest` **111 passed, 5 skipped**（无 CUDA 跳过 PyTorch 测试）；`ruff check .` 全过；`ruff format --check`（54 文件）全过；`uv lock --check` 与 `python -m data_pipeline.validate_dataset` 全过；离线重跑 `eval.compare_runs` 与 `eval.summarize_step4_tables` **比特级 100% 复现**。
 - **公开仓库**：`Jcc-plus/EdgeNLU-KD` 已创建并推送，仅包含代码、配置、冻结清单、统计摘要与脱敏文档，排除 `artifacts/`、模型、数据与原始日志。
-- **Step 5（双板真机实测）**：昇腾 NPU `.om` 已完成 5 条 Dev I/O 一致性与三轮 30 秒正式测量（P50 9.138 ms、P95 9.237 ms、106.97 req/s），ARM CPU 已用锁定的 `llama.cpp` 编译并完成 Q4_K_M 生成/吞吐烟雾；细节见[昇腾 Step 5 实测](21_ascend_step5_validation.md)。Jetson TensorRT 7.1 仍需兼容 ONNX，昇腾 CPU 的缓存与 P50/P95 正式协议尚未完成。
-- **Step 6（交付）**：绘制蒸馏消融、量化恢复与双板 Pareto 三图，补全 README 表 3/4 与简历复盘。
+- **Step 5（昇腾 310B4 收口，TW-T609 暂停）**：已完成 `MiniRBT-H256` NPU `.om` 三轮正式压测（[21 号报告](21_ascend_step5_validation.md)）、**24 层 `Qwen2.5-0.5B` 原生 NPU `.om` 全链路/Phase C 100-req/Dev-500 全量对齐**（[23 号报告](23_ascend_qwen25_05b_om_deployment.md)），以及 ARM CPU 烟雾与三组短探针归档。ARM CPU 长压测由用户决定不再执行，Jetson/TW-T609 暂停（无正式数据）。
+- **Step 6（最终交付）**：已基于 `results/step4_table1_table2_summary.json` 与 `results/step5_ascend_summary.json` 生成三张核心结果图、填齐表 1–4 并更新 README 与 [24 号汇总报告](24_step6_final_summary.md)。
+
+---
+
+## 9. Step 5 后续｜Qwen2.5-0.5B 两层昇腾原型与 KV Decode 验证
+
+> 说明：本节“原型内部第 4–8 步”沿用 Qwen 原型排障过程编号，仅用于该原型，不与项目外层 Step 5/6 混用。
+
+### 9.1 原型导出与静态 S64 异常现象
+
+- 从 `artifacts/step4/deploy/05b_best_f16.gguf` 导出 Qwen2.5-0.5B 两层原型：hidden `896`、14 heads、2 KV heads、head_dim `64`、vocab `151936`、`max_kv_len=1024`，输出 `logits + new_k + new_v`。
+- 初始导出 `qwen25_05b_l2_static_s1.onnx`（331,940,174 B）、`qwen25_05b_l2_static_s64.onnx`（331,940,175 B，SHA-256 `fee8bfad...65f72`）与动态 `qwen25_05b_l2_dyn_s.onnx`（331,940,188 B），并生成固定参考输入 `ref_s1.npz` / `ref_s64.npz`。原始 S64 ONNX 通过 ONNX Checker，ORT 参考 argmax `58292`。
+- 同参数 ATC 编译（`Ascend310B4`、`ND`、`allow_fp32_to_fp16`）后，S1 OM 正常：argmax `141943/141943`、logits max abs `0.015625`、execute `23.266 ms`。S64 OM 异常：argmax `92163` vs 参考 `58292`，logits max abs `2.232421875`、`new_k` max `2.25`、`new_v` max `0.462890625`；动态档位 S64 同步复现 `92163`，S1 正常；输入回读 0 失配。
+
+### 9.2 跨行错位定位
+
+| 实验 | 关键结果 | 结论 |
+| :--- | :--- | :--- |
+| 原始输出分析 | Layer 0 V 去 bias 后每 token/head 可由标量 α 精确拟合（残差 ≤`8.8e-5`），α 范围 `0.7213–1.4380`；S1 无异常；排除 head/通道/整体缩放/H2D | 误差始于 Layer 0 attention RMSNorm 的逐行标量 |
+| 13 组单 token 扰动 | 异常块 `8–15`、`25–32`、`42–49`、`57–62` 内改第 `t+1` 行会改变第 `t` 行 V，实测 α 与 `RMS(token_t)/RMS(token_{t+1})` 相对误差 ≤`0.015%`；非相邻行无影响；边界行 `16/33/50/63` 不随下一行变化但自身异常 | 因果性证实 RMSNorm 分母跨行错位 |
+| 独立 RMSNorm Probe A/B/C | 完整 RMSNorm / 分母 / 广播 Div 全部正常（max abs `3.05e-5` / `1.86e-9` / `1.53e-5`） | 独立算子不必然出错，问题依赖主图编译上下文 |
+| 主图 ACL Dump | Embedding、TransData、Cast 与 ORT 逐位一致；最早异常为 fused `Square+ReduceMean`（kernel `te_fused_op_square_reduce_mean_d_82221dd9...`）：`30` 行正常、`30` 行精确等于下一行、`4` 行边界不匹配；后续 Add+Sqrt/Div/Mul/Cast/V 均忠实执行自身输入 | 锁定到主图 fused `Square+ReduceMean` 的 `FRACTAL_NZ` 输入归约路径；两层模型五处 RMSNorm 均值均使用该 kernel |
+
+### 9.3 原型内部第 6 步：MatMul-mean 等价改写与修复验证
+
+- 仅将 5 处 RMSNorm 的 `ReduceMean(axes=[-1], keepdims=1)` 替换为共享 FP32 `(896,1)` 常量 MatMul（`1/896`）；新 ONNX `qwen25_05b_l2_static_s64_matmulmean.onnx`（331,943,737 B，SHA-256 `2aa4b9d7...bfb6eaf`）156 节点仅 5 处变化，ORT 与原始 ONNX logits 最大差 `0.0078125`、argmax 均为 `58292`。
+- 同参数 ATC 约 6 分 40 秒编译成功，产出 `qwen25_05b_l2_static_s64_matmulmean.om`（604,907,842 B，SHA-256 `b739c608...bd6ff7a7`）；编译图 193 节点，`82221dd9` 与 fused `Square+ReduceMean` 均由 `15/5` 次降至 `0`，五处均值变为 `BatchMatMulV2`。
+- 编译器实际在均值路径插入 FP32→FP16 Cast，并使用 FP16 权重与 epsilon bias（约 `0.42%` 平方值下溢、`17.67%` subnormal，均方相对误差约 `0.023%–0.039%`）；该方案是模型级等价规避，不是纯 FP32 修复，也不代表已定位 CANN 内部根因。
+
+| 验证项 | 原始 S64 OM | MatMul-mean 修复版 |
+| :--- | ---: | ---: |
+| 板端 argmax（参考 `58292`） | `92163` | **`58292`** |
+| logits 对 ORT max abs / mean abs / cosine | `2.2324` / `0.3825` / `0.99019` | `0.066406` / `0.010092` / `0.9999934` |
+| Layer 0 V 逐行 α 最大偏差 | `0.438110` | **`2.968e-4`** |
+| 五处 RMSNorm 定向 Dump（25 节点） | 跨行错配 | **五处均 64/64 本行匹配，无下一行读取** |
+| 13 组扰动当前行 L0 V 变化 | 最大 `0.03864` | **全部 `0.0` 且逐位相等** |
+| execute P50（同轮对照） | `28.308 ms` | **`27.690 ms`（-2.18%）** |
+
+### 9.4 原型内部第 7 步：真实连续 KV Decode 三链路与负对照
+
+- 复用修复版 S64 OM 与原始 S1 OM，串行加载/释放（避免 4 GB 统一内存下双 OM 常驻）；执行 Prefill + 3 步真实贪婪 Decode + 零 KV 负对照，重复 3 个周期。
+- 三条对照链路：A（S64 ONNX + S1 ONNX）、B（S64 NPU + S1 ONNX）、C（S64 NPU + S1 NPU）。
+
+| 阶段 | 输入位置 | A/B/C 输出 Token |
+| :--- | ---: | ---: |
+| Prefill | 0–63 | `58292` |
+| Decode 1 | 64 | `144709` |
+| Decode 2 | 65 | `119436` |
+| Decode 3 | 66 | `87531` |
+| 零 KV 负对照 | 64 | `127112` |
+
+- C vs A logits max abs ≤`0.1015625`、mean abs ≤`0.017112`、cosine ≥`0.9999702`；三次重复全部一致。
+- KV Cache 写入/保留审计 12/12 通过；最终有效长度 `67`，历史有效区逐位不变、写入区与新 K/V 逐位相等、未用区保持 0；15/15 步 H2D/D2H 回读 0 失配，无 NaN/Inf。
+- 零 KV 负对照证明历史 KV 生效：板端 logits 最大绝对差 `14.73828125`（ORT 对照 `14.8046875`）。
+- 板端峰值 RSS `1523.26 MB`，最低可用 DDR `1056.68 MB`，Swap 最高 `174.32 MB`（无 OOM），NPU 健康全程正常；双 OM 串行切换均值约 `7.65 s/周期`，与纯推理 execute 约 `0.10–0.16 s/周期` 明确分开，不作为正式性能数据。
+
+### 9.5 单 OM 动态档位回归与 Step 8 输入准备
+
+- **Step 8 输入清单（未执行）**：`step8_inputs_v1/` 从 `stress_prompts_ascend.json` 取 100 条请求，token 长度 `566–767`（均值 `645.84`），计划 3 轮 `41,580` 次模型调用；本轮未开展长序列压测。
+- **动态单 OM**：`qwen25_05b_l2_dyn_s_matmulmean.onnx`（331,943,750 B，`rmsnorm_mean_op=matmul`）经 `--dynamic_dims="1,1,1,1,1025;64,64,64,64,1088"` 一次编译成功，产出 `qwen25_05b_l2_dyn_s_matmulmean.om`（605,657,617 B，SHA-256 `07deb58d...`）。编译图 432 节点、两个动态批次分支，无 `82221dd9`/fused `Square+ReduceMean`，两个分支各保留 5 处 RMSNorm MatMul-mean（共 10 处 `BatchMatMulV2`）。
+- **Test A 单步 smoke**：S1 argmax `141943`、logits max abs `0.016113`，execute `23.285 ms`；S64 argmax `58292`、logits max abs `0.066406`，execute `26.879 ms`；输入回读与有限性检查通过。smoke JSON 中 S1 `new_k/new_v` 的 `size_matches=false` 为脚本误将 ACL 最大档位容量 `32768 B` 与实际 `512 B` 比较，数据和 shape 正确，板端 KV 脚本已改用 `capacity_fits`。
+- **Test B 单 OM 连续 KV Decode**：单 OM 加载 1 次（`3315.259 ms`）、卸载 1 次（`358.41 ms`），3 个周期均输出 `[58292, 144709, 119436, 87531]`，负对照均为 `127112`，三轮阶段输出与最终 KV Cache 逐位一致；相对 ORT 链路 A logits max abs `0.0547–0.0977`、cosine `0.999972–0.999995`；负对照板端 logits 最大差 `14.771484375`（ORT `14.8046875`）；KV 审计、回读、有限性全部通过。
+- **资源与耗时**：加载后可用 DDR `1243.19 MB`，卸载后 `1815.77 MB`；峰值 RSS `1540.23 MB`，VmSwap 为 0，NPU 健康 `OK`；execute Prefill `26.9–27.1 ms`、Decode `23.4–23.7 ms`；`cycle_wall_ms` 约 `3.4–3.7 s` 含多次 `npu-smi` 采样，不作纯推理耗时。
+- **边界与待办**：动态档位仅覆盖 `S=1` 与 `S=64` 两档，非任意序列长度；`dyn_s_matmulmean/` 目前仅有原始产物和 `verify_local.py`，尚无正式报告与汇总分析目录。
+
+### 9.6 昇腾社区工单材料与归档
+
+- 标题：`CANN 7.0.RC1 310B4 ATC RMSNorm融合节点疑似跨行精度异常`（42 字符）；建议问题类型 `产品与技术问题 / CANN / 模型开发`；已整理五段式表单草稿，尚未正式提交。
+- 附件包 `artifacts/step5/qwen_om_poc/ascend310b4_rmsnorm_ticket_attachment.zip`（385,111 B，34 文件）：包含 Step 6/7 报告、原始/修复版编译图 JSON 与统计、RMSNorm Dump/扰动/精度表、ATC 日志、KV Decode 三链路/负对照/审计/内存/耗时表与 README；不包含约 332 MB ONNX、约 605 MB OM 与原始 Dump 二进制，README 列明大小与 SHA-256；已脱敏并扫描无本机绝对路径、用户名、内网 IP。
+- 产物索引：Step 6 报告在 `artifacts/step5/qwen_om_poc/matmulmean_fix/step6_matmulmean_fix_report.md`，Step 7 报告在 `.../kv_decode_validation/step7_kv_decode_validation_report.md`，动态验证在 `.../dyn_s_matmulmean/`。
 
 ## 关联文档
 

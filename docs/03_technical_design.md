@@ -284,16 +284,3 @@ ls /sys/class/thermal 2>/dev/null
 timeout 3s tegrastats --interval 1000 2>/dev/null || true
 ```
 > 记录实际设备型号/兼容配置、JetPack / L4T、CUDA、TensorRT、`trtexec`、CPU/GPU 频率、32 GB 内存与 32 GB eMMC 的可用容量、当前功率模式和遥测字段。`nvpmodel -q` 的当前模式不等于所有可用模式；若命令、接口或 `tegrastats` 不存在，要保留错误输出并记为未验证，不能根据产品参数推断可用。
-
----
-
-<a id="review"></a>
-
-## 6. 面试复盘：实验期间保留证据的六个问题
-
-1. **SFT 与蒸馏阶段**：`0.5B` 全参微调 vs LoRA 在域内精度和 OOD 未见意图泛化上有什么差异？
-2. **白盒蒸馏 KL 选择**：为什么只保存 Top-64 LogProb 必须加第 65 个 Tail Bucket？Forward KL、Reverse KL 与 Skew Reverse KL 在槽位抽取/幻觉上表现有何不同？为何离线提取必须按样本存储并避免 packing 错位？
-3. **偏好对齐收益**：SimPO 对各类错误码有何影响？是否出现过度拒识？若做 P2 的 DPO 探索，应单独复盘。
-4. **量化掉点与恢复**：`FP16 → Q4_K_M / Q4_0` 具体掉在哪些样本？为什么 QAT 要严格对齐 `Q4_0` block-32 并加同步数 FP16 对照？`imatrix`、QAT 与结构级 GBNF（兼容 OOD）各自贡献了多少收益、是否真的提升了 Exact Match 而不仅是语法合法率？
-5. **异构硬件约束与加速机制**：为什么要在退卡前用 x86 CANN 环境预编译 `.om` 而不能直接在 4GB 310B 板端 `atc`？统一内存架构下为何压测要禁 Swap 并同时记录 RSS 与系统内存增量？TW-T600 的 Volta `sm_72` Tensor Core、32 GB LPDDR4x 带宽、被动散热和 32 GB eMMC 分别如何影响实际吞吐与瓶颈？
-6. **Prefix Cache 与能耗权衡**：三段式 Prompt 与原生 LCP 缓存是否降低 TTFT？切换模拟 Schema 时，如何验证输出正确？在 TW-T600 实际支持的功率模式中，`0.5B`、未微调 `1.5B Instruct` 与判别式模型的延迟和 `Total / Delta J/query` 各有何差别？板载遥测究竟覆盖哪条电源轨，因此哪些结论不能外推到整板或墙插功耗？

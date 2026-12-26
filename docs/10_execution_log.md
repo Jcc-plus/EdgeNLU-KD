@@ -304,6 +304,31 @@
 - **清理**：NPU 基准临时目录（22 MB）已删除；CPU 源码/构建目录与模型（约 693 MB）暂留在 `/tmp/edge_nlu_step5_llama_cpu_20261225_1`，用于下一轮补做 CPU 正式缓存/尾延迟测量；没有修改系统安装项或项目原文件。
 - **未完成项**：昇腾 CPU 的 `llama-server`/统一客户端、Prefix Cache 关/开、TTFT P50/P95 与三轮 ≥100 请求协议尚未执行；AMCT INT8 `.om` 仍未产出；Jetson 本轮未操作。
 - **产物**：`docs/21_ascend_step5_validation.md`、`deploy_ascend310b/benchmark_minirbt_acl.py`、`artifacts/step5/benchmark/ascend/results/report_full.json`、`latency_full.csv`、`artifacts/step5/benchmark/ascend/cpu_smoke_summary.json`、对应 `artifacts/logs/2026-12-25/step5-ascend-*` 日志。
+
+## 2026-12-25 19:30–20:05｜CANN 8.5 升级评估与暂停点
+
+- **任务切换**：用户暂停 ARM CPU 三步正式测量并改为尝试把 Qwen 生成模型放到昇腾 NPU，比较 `llama.cpp` CANN 后端与 CANN `.om` 两条路线。
+- **原 CPU 工作停止**：按用户要求终止尚未完成的 `llama-server` 编译进程组（确认无残留 `cmake/gmake/cc1plus`），没有继续 Prefix Cache 三轮测量。
+- **CANN 现状**：板端为 Atlas 200I A2 / Ascend310B4，CANN `7.0.RC1`、driver `23.0.rc3`、firmware `7.0` 系列，Ubuntu 22.04.5；驱动、固件和 `/usr/local/Ascend` 均未改动。
+- **CANN 路线探测**：
+  - 当前锁定 `llama.cpp` commit `9c6a37da` 带 `ggml-cann`；CMake 自动识别 `Ascend310B4` 并成功生成构建文件。
+  - 编译 `ggml-cann` 立即失败：CANN 7.0.RC1 缺少 `aclnnop/aclnn_gelu_v2.h`，同时缺 `ACL_INT4` 类型；因此现有 CANN 无法编译当前 CANN 后端。
+  - `llama.cpp` 官方 CANN 文档只列 910B/310P 为已验证设备，310B4 属于未验证组合；模型类型表列 FP16/Q4_0/Q8_0，不列 Q4_K_M。后续若测试应优先 Q4_0。
+- **CANN 8.5 可用包**：官方仓库存在 `Ascend-cann-toolkit_8.5.0_linux-aarch64.run`（1,104,309,667 B）和 `Ascend-cann-310b-ops_8.5.0_linux-aarch64.run`（867,560,168 B），均已下载到本机 `artifacts/step5/tools/` 并计算 SHA-256。
+- **未执行修改**：没有安装 CANN 8.5、没有更新驱动、没有覆盖 `/usr/local/Ascend`；板端 `/tmp/edge_nlu_cann850` 仅留下一个因 SSH 连接重置而未完成的 ops 包上传片段（约 41 MB），toolkit 尚未上传。
+- **暂停点**：用户要求下载完成后暂停。恢复时先重新上传并校验两个安装包，再只把 toolkit + 310b ops 隔离安装到新 `/tmp` 路径，验证可编译/可运行后才决定是否持久升级。
+- **机器日志**：`artifacts/logs/2026-12-25/cann-update-pause-state.log`、`step5-ascend-llama-cann-configure.log`、`step5-ascend-llama-cann-build.log`。
+
+## 2026-12-25 20:09–20:21｜CANN 8.5 隔离安装尝试与系统恢复
+
+- **目标**：验证官方 CANN 8.5 toolkit + 310B ops 是否能补齐当前 CANN 7.0 的 ACLNN 头文件，使 `llama.cpp` CANN 后端可用。
+- **下载与校验**：本地和板端均取得 toolkit 1,104,309,667 B 与 310b-ops 867,560,168 B，两个包 SHA-256 校验通过，`--info`/`--check` 执行成功且压缩包完整性通过。
+- **普通隔离安装**：使用 `--install --quiet --install-path=/tmp/edge_nlu_cann850/isolated`，安装器因 driver `23.0.rc3` 不满足兼容性检查而拒绝；没有复制 toolkit 文件。
+- **强制隔离安装**：加 `--force` 进入安装阶段，`cann-ge-executor` 启动后因板端没有 `pip3` 在 `cann-ge-compiler` 步骤失败并回滚；未绕过该错误继续修改系统。
+- **系统恢复**：安装器两次移动的 `/etc/Ascend/ascend_cann_install.info` 已恢复为 `Install_Path=/usr/local/Ascend`；失败隔离目录已删除；当前 `/usr/local/Ascend` 仍为 CANN 7.0.RC1，driver 仍为23.0.rc3，`acl.get_soc_name()` 返回 `Ascend310B4`。
+- **副作用**：安装器在 `/var/log/ascend_seclog` 创建/写入诊断日志；该目录已记录，未修改驱动或系统 CANN 文件。
+- **结论**：当前板不能安全完成 CANN 8.5 更新；若继续路线 1，应先寻找兼容 CANN7/310B 的旧版 `llama.cpp` commit；若走原生 `.om`，需先生成带 KV Cache 的 Qwen ONNX 并验证 ATC。不要在当前唯一可用板上强行覆盖驱动/CANN。
+- **文档**：`docs/22_cann85_upgrade_assessment.md`；机器日志 `artifacts/logs/2026-12-25/step5-ascend-cann850-*.log`、`cann850-final-state.log`。
 - **下一步**：先写最小板端运行代码并验证 Ascend FP16 `.om`；同时在 Jetson 上测试 TensorRT 7.1 构建与 CUDA 10.2 兼容的 `llama.cpp`。
 - **当前状态**：等待用户确认 GitHub 仓库 URL/名称、公开或私有、提交者姓名与邮箱，并完成 GitHub 登录授权；尚未创建 commit 或 remote。
 
@@ -326,3 +351,95 @@
 - **远端核验**：GitHub API 确认仓库 `visibility=public`、默认分支 `main`、远端 HEAD 与本地提交 SHA 一致；远端树 135 个条目，未截断，未发现 `artifacts/`、模型目录或 GGUF/ONNX/OM/Engine 等大型产物，README 与 `results/frozen_runs.json` 均存在。
 - **仓库地址**：<https://github.com/Jcc-plus/EdgeNLU-KD>。
 - **机器日志**：`artifacts/logs/2026-12-25/github-publish-preflight.log`。
+
+## 2026-12-25 22:18–23:16｜Qwen2.5-0.5B 两层 KV 原型导出与首轮板端烟雾
+
+- **阶段**：Step 5 后续，昇腾 310B4 上 Qwen2.5-0.5B 两层原型（原生 CANN `.om` 路线）；原 MiniRBT NPU / Qwen ARM CPU 的 P0 结论不变。
+- **模型配置**：从 `artifacts/step4/deploy/05b_best_f16.gguf` 导出 2 层（hidden `896`、14 heads、2 KV heads、head_dim `64`、vocab `151936`、`max_kv_len=1024`、RMSNorm eps `1e-6`），输出 logits 与自定义 KV 输出 `new_k/new_v`。
+- **导出与参考**：
+  - `qwen25_05b_l2_static_s1.onnx`（331,940,174 B）、`qwen25_05b_l2_static_s64.onnx`（331,940,175 B，SHA-256 `fee8bfaddaf81077b7af47b1b1413c142fa31afd5dddd38d18c5035415265f72`）、`qwen25_05b_l2_dyn_s.onnx`（331,940,188 B），固定输入 `ref_s1.npz` / `ref_s64.npz`。
+  - 原始静态 S64 ONNX 通过 ONNX Checker，ORT 1.32.0 对 NumPy FP32 参考 argmax `58292`，logits max abs `0.0241656`。
+- **ATC 编译**：`Ascend310B4`、`--input_format=ND`、`--precision_mode=allow_fp32_to_fp16`，得到原始 `qwen25_05b_l2_static_s1.om`（604,836,902 B，SHA-256 `5e5f3a2e...b333a70b`）、原始 `qwen25_05b_l2_static_s64.om`（604,841,849 B，SHA-256 `7bf7b4f9...c97658410`）与 `qwen25_05b_l2_dyn_s.om`（605,552,104 B）。
+- **板端烟雾结果**：
+  - S1 正常：argmax `141943 / 141943` 一致，logits max abs `0.015625`、mean abs `0.0021177`，execute mean `23.266 ms`。
+  - S64 异常：argmax `92163` vs 参考 `58292`，logits max abs `2.232421875`、mean abs `0.3825047`，`new_k` max `2.25`，`new_v` max `0.462890625`；动态档位 S64 同步复现 `92163`，S1 正常。
+  - 7 个输入 H2D 回读全部 0 失配，输出有限，无 NaN/Inf。
+- **处理**：保留原始 ONNX/OM 与参考，不修改模型和系统软件；进入误差特征、扰动、独立 Probe 与主图定向 Dump 定位。
+- **产物**：`artifacts/step5/qwen_om_poc/{export_report_l2.json,poc_static_s1.json,poc_static_s64.json,poc_dyn_s.json,atc_*.log,ref_s1.npz,ref_s64.npz}`。
+
+## 2026-12-25 23:16–2026-12-26 00:12｜静态 S64 跨行错位定位：扰动、独立 Probe 与主图 Dump
+
+- **阶段**：原始 S64 精度故障定位；未修改原始 ONNX/OM、CANN、驱动、固件。
+- **误差特征**：Layer 0 `new_v` 在 token `0–7` 等干净块后从 token `8` 首次突变；对每 token/head 去 V bias 拟合 `V_npu - bv = α_t(V_ref - bv)`，最大残差 ≤`8.8e-5`，α 范围 `0.7213–1.4380`；S1 无此误差。已排除输入传输、动态档位、head 交换、通道错位、token 置换、整体缩放与 QKV 投影自身异常。
+- **13 组单 token 扰动（A–M，每组重复 3 次）**：异常块 `8–15`、`25–32`、`42–49`、`57–62` 内修改第 `t+1` 行会因果性改变第 `t` 行 Layer 0 V，实测 α 与 `RMS(token_t)/RMS(token_{t+1})` 相对误差 ≤`0.015%`；修改非相邻行无影响；边界行 `16/33/50/63` 对下一行扰动不响应但自身异常。
+- **独立 RMSNorm Probe（真实 Layer0 embedding）**：A 完整 RMSNorm、B 分母、C 广播 Div 全部正常（A max abs `3.05e-5`，B `1.86e-9`，C `1.53e-5`，C marker 逐位精确）；独立图融合组合与主图不同，只能排除“独立算子必错”，未复现主图故障。
+- **主图 ACL Dump**：Embedding、TransData、Cast FP32 与 ORT 逐位一致；最早异常节点为 `l0_anorm_mean`（fused `Square+ReduceMean`，kernel `te_fused_op_square_reduce_mean_d_82221dd9...`）：`30` 行正常、`30` 行精确等于下一行参考、`4` 行边界不匹配；后续 Add+Sqrt、RealDiv、Mul、Cast、V 投影均忠实执行自身输入。两层模型五处 RMSNorm 均值均使用 `82221dd9`；原始 S1 与 Probe A 使用不同 kernel/布局且正常。
+- **结论边界**：故障锁定在主图编译后的 fused `Square+ReduceMean` 的 `FRACTAL_NZ` 输入归约路径；闭源 kernel 与 OM JSON 无法进一步区分是 Square、ReduceMean 还是融合内部 tiling/UB 寻址导致。
+- **产物**：`artifacts/step5/qwen_om_poc/{raw_outputs,perturbation,rmsnorm_probe,rmsnorm_real_probe,main_graph_dump}/`。
+
+## 2026-12-26 00:21–01:01｜Step 6 MatMul-mean 修复与 Step 7 真实连续 KV Decode 验证
+
+- **阶段**：Step 6 模型级等价修复与 Step 7 连续 KV 推理回归；未修改 CANN/驱动/固件，未扩展层数。
+- **Step 6 修复**：仅将 5 处 RMSNorm 的 `ReduceMean(axes=[-1], keepdims=1)` 替换为共享 FP32 `(896,1)` 常量 MatMul（值 `1/896`）。候选 `qwen25_05b_l2_static_s64_matmulmean.onnx`（331,943,737 B，SHA-256 `2aa4b9d7...bfb6eaf`）通过 ONNX Checker，156 节点仅 5 处变化；ORT 与原始 ONNX logits max abs `0.0078125`、argmax 均为 `58292`。同参数 ATC 编译约 6 分 40 秒成功，得到 `qwen25_05b_l2_static_s64_matmulmean.om`（604,907,842 B，SHA-256 `b739c608...bd6ff7a7`）。
+- **编译图与精度**：候选编译图 193 节点；`82221dd9` 由 15 次降至 0，fused `Square+ReduceMean` 由 5 次降至 0，五处均值变为 `BatchMatMulV2`。编译器在均值路径插入 FP32→FP16 Cast 并使用 FP16 权重（约 `0.0011158`）与 epsilon bias（约 `1.01328e-6`），约 `0.42%` 平方值下溢、`17.67%` subnormal，均方相对误差约 `0.023%–0.039%`；因此仅称“模型级等价规避”，不称纯 FP32 修复。
+- **板端修复验证**：argmax 由 `92163` 恢复 `58292`；相对原始 ORT logits max abs `0.06640625`、mean abs `0.01009166`、cosine `0.99999341`；Layer 0 V 逐行 α 最大偏差由 `0.438110` 降至 `2.968e-4`；25 节点定向 Dump 五处 RMSNorm 均 `64/64` 本行匹配、无下一行读取；13 组扰动当前行 L0 V/K 变化均为 `0.0` 且逐位相等；同轮重测 execute P50 `28.308 → 27.690 ms`（`-2.18%`），无性能退化证据。
+- **Step 7 连续 Decode**：复用修复版 S64 OM 与原始 S1 OM，串行加载/释放；三条对照链路 A（S64 ONNX + S1 ONNX）、B（S64 NPU + S1 ONNX）、C（S64 NPU + S1 NPU），每条执行 Prefill + 3 步真实贪婪 Decode + 零 KV 负对照，重复 3 个周期。
+  - A/B/C 以及板端三周期输出均为 `[58292, 144709, 119436, 87531]`；C vs A logits max abs ≤`0.1015625`、mean abs ≤`0.017112`、cosine ≥`0.9999702`。
+  - 每周期 4 次 KV 写入共 12/12 审计通过：历史有效区逐位不变、写入区与新 K/V 逐位相等、末尾未用区保持 0；最终有效长度 `67`。
+  - 零 KV 负对照：正常 `144709` → 清空 Prefill KV `127112`（A/B/C 一致）；板端 logits 最大差 `14.73828125`（ORT 对照 `14.8046875`）。
+  - 15/15 步骤 H2D/D2H 回读 0 失配，0 NaN/Inf；峰值 RSS `1523.26 MB`，最低可用 DDR `1056.68 MB`，Swap 最高 `174.32 MB`（无 OOM），NPU 健康全程正常、温度 `38–39°C`。
+  - 串行切换（S64 load/unload + S1 load/unload）均值约 `7.65 s/周期`，与纯推理 execute 约 `0.10–0.16 s/周期` 明确分开，本轮不作为正式性能测量。
+- **产物**：`artifacts/step5/qwen_om_poc/matmulmean_fix/step6_matmulmean_fix_report.md`、`.../kv_decode_validation/step7_kv_decode_validation_report.md` 及对应 `analysis/`、`atc_logs/`、`board_runs/`、`scripts/`。
+
+## 2026-12-26 01:05–01:26｜Step 8 输入清单准备与单 OM 动态档位验证
+
+- **Step 8 输入准备（未执行）**：生成 `artifacts/step5/qwen_om_poc/step8_inputs_v1/`，从 `stress_prompts_ascend.json` 取 100 条零样本请求，token 长度 `566–767`、均值 `645.84`，计划 3 轮共 `41,580` 次模型调用（含 `98` 个不足 S64 的尾块）；本轮未启动长序列压测。
+- **单 OM 动态档位目标**：将修复版 MatMul-mean 用于动态 S 模型，使一个 OM 同时覆盖 S64 Prefill 与 S1 Decode，避免双 OM 反复加载。
+  - ONNX：`qwen25_05b_l2_dyn_s_matmulmean.onnx`（331,943,750 B，SHA-256 `b5345d85...`），`rmsnorm_mean_op=matmul`；ORT 参考与原始语义一致。
+  - ATC：`--dynamic_dims="1,1,1,1,1025;64,64,64,64,1088"` 一次编译成功，生成 `qwen25_05b_l2_dyn_s_matmulmean.om`（605,657,617 B，SHA-256 `07deb58d7faf572f...`）。
+  - 编译图：432 节点，含两个动态批次分支；`82221dd9` 与 fused `Square+ReduceMean` 均为 0；两个分支各保留 5 处 RMSNorm MatMul-mean（共 10 处 `BatchMatMulV2`）。
+- **Test A 单步 smoke**：S1 argmax `141943` 一致、logits max abs `0.0161133`、mean abs `0.0023308`、execute mean `23.285 ms`；S64 argmax `58292` 一致、logits max abs `0.06640625`、mean abs `0.010124`、execute mean `26.879 ms`；输出有限、输入回读匹配。注：smoke JSON 中 S1 `new_k/new_v` 的 `size_matches=false` 是脚本将 ACL 最大档位容量 `32768 B` 与实际 `512 B` 直接比较所致，实际 shape/数据正确；板端 KV 脚本已改用 `capacity_fits`。
+- **Test B 连续 KV Decode**：单 OM 仅加载 1 次（`3315.259 ms`）、卸载 1 次（`358.41 ms`），连续 3 个周期各执行 Prefill + 3 步贪婪 Decode + 零 KV 负对照：
+  - 三轮输出均为 `[58292, 144709, 119436, 87531]`，负对照三轮均为 `127112`；三轮所有阶段输出与最终 KV Cache 逐位一致。
+  - 相对 ORT 链路 A：各步 logits max abs `0.0547–0.0977`、mean abs `0.0077–0.0165`、cosine `0.999972–0.999995`；负对照板端 logits 最大差 `14.771484375`（ORT `14.8046875`）。
+  - 全部 KV 审计通过（历史有效区逐位保持、写入区逐位匹配、未用区保持 0、Cache 无 NaN/Inf）；H2D/D2H 回读全部一致；本地 `verify_local.py` 全部检查通过。
+  - 资源：加载后可用 DDR `1243.19 MB`，卸载后 `1815.77 MB`；峰值 RSS `1540.23 MB`，VmSwap 始终 `0`，NPU 健康 `OK`、温度 `40–41°C`。execute：Prefill `26.9–27.1 ms`，Decode/负对照 `23.4–23.7 ms`；`cycle_wall_ms` 约 `3.4–3.7 s` 含多次 `npu-smi` 采样与输入构造，不作纯推理耗时。
+- **边界与待办**：当前动态档位仅注册 `S=1` 与 `S=64` 两档，不等价任意序列长度；`dyn_s_matmulmean/` 目前只有原始产物与 `verify_local.py`，尚无正式报告和汇总分析目录。
+- **产物**：`artifacts/step5/qwen_om_poc/dyn_s_matmulmean/{compile_dyn_s_matmulmean.sh,run_tests_a_b.sh,verify_local.py,poc_dyn_s_matmulmean.json,qwen25_05b_l2_dyn_s_matmulmean.json,atc_dyn_s_matmulmean.log,kv_decode_run/}`、`deploy_ascend310b/{export_qwen25_static_kv_onnx.py,run_kv_decode_dyn_board.py}`。
+
+## 2026-12-26 01:14–01:38｜昇腾社区技术工单材料整理
+
+- **工单定位**：用户准备就 `CANN 7.0.RC1` / `Ascend 310B4` 上 ATC 编译静态 S64 ONNX 后的 RMSNorm 融合归约异常提交昇腾社区技术工单；结论限定为“疑似 fused `Square+ReduceMean` 的 `FRACTAL_NZ` 跨行归约/精度缺陷，模型级 MatMul-mean 规避已验证”，不声称 CANN 内部根因已修复。
+- **表单草稿**：标题定为 `CANN 7.0.RC1 310B4 ATC RMSNorm融合节点疑似跨行精度异常`（42 字符，满足 ≤50 字符要求）；问题类型建议 `产品与技术问题 / CANN / 模型开发`；按页面模板整理操作、出现步骤、期望结果、实际结果与附件说明五段答复。
+- **附件压缩包**：生成 `artifacts/step5/qwen_om_poc/ascend310b4_rmsnorm_ticket_attachment.zip`（385,111 B，34 个文件），分组包含 Step 6/7 报告、原始与修复版编译图 JSON/节点统计、RMSNorm Dump/扰动/精度分析表、ATC 编译/融合日志、KV Decode 三链路与负对照/审计/内存/耗时表、Dump 配置与 `README_ATTACHMENTS.md`。未打包约 332 MB ONNX、约 605 MB OM、`ref_s64.npz` 与原始 Dump 二进制，README 已列大小与 SHA-256。
+- **脱敏与校验**：复制的 Step 7 报告移除板端默认 hostname；扫描确认压缩包内无本机绝对路径、用户名、内网 IP；解压文件数与内容校验通过。
+- **状态**：工单材料已准备，尚未正式提交；等待用户确认问题分类并完成页面提交。该动态单 OM 验证可作为后续补充证据，当前压缩包未包含。
+
+## 2026-12-26 01:40–09:05｜Step 5 突破：Qwen2.5-0.5B 24 层原生 NPU `.om` 全链路、L1-Scaled MatMulMean 修复、Phase C 压测与 Dev-500 全量对齐
+
+- **阶段**：Step 5（昇腾 310B4 原生 NPU 大模型路线）；全程未接触 `locked_test.jsonl`，未修改板端 `/usr/local/Ascend` 或系统驱动。
+- **架构与交叉编译**：
+  - 为 `deploy_ascend310b/export_qwen25_static_kv_onnx.py` 新增 `--external-embed`（剥离图内 `Gather` 节省 `260 MiB` 重复权重拷贝）与 `--rmsnorm-mean-op scaled_matmul`；编写 `prepare_qwen_om_eval_inputs.py`、`qwen_om_engine.py`（分块 Prefill 因果尾部掩码 + 2 槽精确 LCP `PrefixCache`）、`run_qwen_om_24l_eval.py` 与 `score_qwen_om_dev.py`。
+  - 在 x86 CANN `7.0.RC1` 无卡环境中完成 24 层 `.om` 交叉编译并校验回传本地后关闭云端实例。
+- **Bug #2 诊断与修复（Position-0 Massive Activation → FP16 平方饱和）**：
+  - 仅用 `matmul` 均值改写的 24 层 `.om` 在 `S=1` 正常（`264/264`, `cos=0.999699`），但 `S=64` 严重发散（`argmax 16499 vs 68`, `logits cos=-0.160`, `new_v cos=0.160`）。逐层排查定位到 `Qwen2.5-0.5B` Position-0 存在 Massive Activation（`L03 max|x|=767`、`L04..L21 max|x|=1,658`，平方 `2.75e6`），在 ATC 插入的 `FP32→FP16` Cast 后饱和至 `65,504`（低估约 42×）。
+  - 提出代数等价 **L1-Scaled `MatMulMean`**：`μ₁ = MatMul(|x|, 1/896)`、`s = 16·μ₁ + 1e-4`、`u = x/s`、`ε_s = ε/s²`，重编产出 `qwen25_05b_l24_dyn_s_extemb_scaled_mm.om`（`1,000,123,914 B` / `954 MB`，SHA-256 `70e46932a71580bc97d12e0eeb9290209344ce1d295d3db21f0b8014d2fee315`）。
+- **Gate 1–3 验证**：
+  - Gate 1：`L24_8222=0`、`L24_FUSED=0`。
+  - Gate 2：释放页缓存（`sync && echo 3 > /proc/sys/vm/drop_caches`）后冷加载 `9.20 s`、`VmSwap=0.0 MB`、`npu_health=OK`；`S=1` `264/264`（`cos=0.999984`, `exec P50=112.78 ms`）；`S=64` **`68/68`（`cos=0.999983`, `max_abs=0.0469`, `exec P50=154.30 ms`）**。
+  - Gate 3（分层 Dev-32）：与 `dev_05b_best_f16` **`32/32` 逐字符完全一致**（EM `26/32=81.25%`）。
+- **Phase C 100-req 压测**（`stress100_inputs.json`，NPU 空载 `6.86 W`）：
+  - Cache OFF：`TTFT P50/P95 = 1744.02 / 1914.88 ms`、`E2E P50/P95 = 4010.84 / 5486.94 ms`、`Decode = 8.25 tok/s`、`8.55 W`、`36.39 J/q`（净 `7.21 J/q`）。
+  - Cache ON（热命中均值 `550.7 tok`）：`TTFT P50/P95 = 329.53 / 491.73 ms`（**5.29× 加速**）、`E2E P50/P95 = 2648.29 / 4200.05 ms`、`Decode = 8.26 tok/s`、`8.49 W`、`24.64 J/q`（净 `4.73 J/q`）。
+  - `off_vs_on_output_match = 100/100`；5 步 Schema 切换 `5/5` 比特一致；全程 `all_health_ok=true`（最高 `44.0°C`），加载期产生的 `VmSwap ≈ 180 MB` 在全部 205 req 中保持恒定无增长。
+- **全量 Dev-500 端到端对齐评测**（双槽 `PrefixCache` 开启，支持 `--checkpoint-every 50 --resume` 与 `set +u ... set -u` 安全加载 `set_env.sh`）：
+  - 墙钟耗时 `1285.12 s`（约 21m25s），加载 `26.18 s`（冷缓存读盘），`TTFT P50/P95 = 328.56 / 496.77 ms`、`E2E P50/P95 = 2380.77 / 4156.45 ms`、`Decode = 8.29 tok/s`、`8.48 W`、`44.0°C`、`VmSwap` 稳态 `183.11 → 179.91 MB`、`all_health_ok=true`。
+  - 与归档 `dev_05b_best_f16` **逐字符完全一致 `497 / 500`（99.40%）**，仅 3 条文本差异（`dev_asr_0037`、`dev_history_0042`、`syn_dev_ood_translate_text_c6d1db9634`）、1 条 EM 翻转；NPU EM **`78.00% (390/500)`** vs 参考 `77.80% (389/500)`，Slot F1 `0.8722 vs 0.8708`，配对 exact McNemar `p=1.0`（95% CI `[0.00, +0.60]`）。
+- **产物**：`artifacts/step5/qwen_om_24l/scaled_mm/`（`.om`、`parity_l24_scaled.json`、`bench_scaled/benchmark_full.json`、`dev500_comparison_summary.json` 等）。
+
+## 2026-12-26 10:07–10:15｜Step 5 昇腾收口、工程目录整理与 Step 6 最终交付
+
+- **范围决策**：用户确认不再补跑昇腾 ARM CPU 100-req/三轮长压测（实测探针 Prefill 约 `39 s/req`，关缓存三轮约 4.5 h），并暂缓 Jetson / TW-T609 分支；优先归档已有探针、整理工程目录并完成 Step 6 交付。
+- **探针归档与公开摘要**：从板端拉回三组 ARM CPU 短探针（`out_probe_a_05b_off` n=3、`out_probe_b_05b_on` n=5 + 5 步 Schema 切换全一致、`out_probe_c_15b_on` n=3 `few_shot5`）至 `artifacts/step5/benchmark/ascend_cpu/probes/`；生成脱敏公开汇总 `results/step4_table1_table2_summary.json` 与 `results/step5_ascend_summary.json`。
+- **目录整理**：保留 10 个核心生产脚本于 `deploy_ascend310b/` 顶层，将 29 个两层原型与 CANN `7.0.RC1` 排障脚本归档至 `deploy_ascend310b/poc_debug/`（同步修正 11 个脚本的仓库根路径 `parents[1]→parents[2]` 及 `tests/test_qwen_om_poc.py` 导入路径）；补齐 `deploy_ascend310b/README.md` 与 `deploy_tw_t600/README.md`。
+- **文档与 Step 6**：新增 `docs/23_ascend_qwen25_05b_om_deployment.md` 与 `docs/24_step6_final_summary.md`；同步更新 `docs/04_execution_log.md`、`docs/18_condensed_execution_log.md`、`README.md` 与 `eval/plot_results.py`（产出三张结果图）；移除仓库内非技术性表述并完成终验。

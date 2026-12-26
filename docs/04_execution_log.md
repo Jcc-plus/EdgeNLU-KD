@@ -1,15 +1,15 @@
 # 04｜执行记录与 Step 0 环境基线
 
-最后核验：2026-12-25 11:00（UTC+08:00）
+最后核验：2026-12-26（UTC+08:00）
 
 ## 1. 当前状态
 
-- 当前阶段：Step 1–4、双板环境复检和昇腾 NPU 正式三轮实测完成；昇腾 `0.5B Q4_K_M` ARM CPU 已编译并通过最小生成与 `llama-bench`，正式缓存/尾延迟协议待做；Jetson TensorRT 7.1 兼容性仍待解决。
-- 所有增量执行摘要统一记录在[项目执行日志](10_execution_log.md)，原始机器日志位于 `artifacts/logs/`。
-- 项目状态：已有可追溯的教师准入、四组 P0 学生、SimPO、量化与 Locked Test 结果；昇腾 FP16 `.om` 已完成 5 条 Dev 一致性与三轮正式性能测量，昇腾 CPU 路线已完成最小生成/吞吐烟雾；Jetson 尚无 engine，CPU 完整缓存实验尚未完成。
-- 目标硬件已由用户确认：昇腾 310B 4 GB 可用；第二块板实际为 TW-T600，32 GB LPDDR4x、Volta GPU、8 核 Carmel CPU，不再按 8 GB Jetson Xavier NX 设计实验。
+- 当前阶段：**Step 1–4 全部完成；Step 5 昇腾 310B4 分支收口**（判别式 `MiniRBT-H256` NPU `.om` 正式三轮 + 24 层 `Qwen2.5-0.5B` 原生 NPU `.om` 全链路/Phase C 100-req/全量 Dev-500 99.40% 对齐 + ARM CPU 编译/烟雾与三组短探针归档）；ARM CPU 长压测由用户决定不执行，`TW-T600 / T609` 分支当前暂停；已进入 **Step 6 最终交付**。
+- 所有增量执行摘要统一记录在[项目执行日志](10_execution_log.md)（浓缩版见[详细浓缩执行日志](18_condensed_execution_log.md)），原始机器日志位于 `artifacts/logs/`。
+- 项目状态：已有可追溯的教师准入、四组 P0 学生、SimPO、量化、Locked Test (`n=800`) 与昇腾 310B4 双路线（`MiniRBT` + 24L `Qwen2.5-0.5B` 原生 `.om`）实测结果；Jetson / TW-T609 无正式性能数据并如实标注暂停。
+- 目标硬件已由用户确认：昇腾 310B4 4 GB 已完整实测；第二块板实测为 `Jetson-AGX-T609-GMSL2-SENYUN`（32 GB 可见内存、Volta `sm_72`、CUDA `10.2`、TensorRT `7.1.3`、无 `VDD_*` 电源轨）。
 - 仓库状态：已发布到公开 GitHub 仓库 [`Jcc-plus/EdgeNLU-KD`](https://github.com/Jcc-plus/EdgeNLU-KD)；大型数据和模型产物继续由 Git 忽略。
-- 已完成范围：Step 1–4 的代码、冻结配置、统计结果和本地备份校验；Step 5 板端部署测量与 Step 6 最终图表/交付仍待完成。
+- 已完成范围：Step 1–4 的代码、冻结配置、统计结果和本地备份校验；Step 5 昇腾 `MiniRBT` NPU 正式三轮、24L `Qwen2.5-0.5B` 原生 NPU `.om` 全链路（含双 Bug 修复、100-req 压测与 Dev-500）、ARM CPU 烟雾及三组短探针归档；工程目录已整理（2L 原型排障脚本归档至 `deploy_ascend310b/poc_debug/`）；Step 6 绘图、四张表、README 与最终汇总报告已完成。
 
 ## 2. 本机环境基线
 
@@ -59,7 +59,7 @@
 - 被动散热和 40 W 额定功耗使持续压测必须同步记录温度、CPU/GPU 频率与降频情况；额定值不等于实测稳态功耗。
 - 无外接功率计不阻塞项目。只对板载日志实际提供的轨计算 `Total/Delta J/query`；若 TW-T600 没有整板输入遥测，结论必须限定在可测轨或不报告绝对能耗。
 - 昇腾板可用内存约 2.5 GiB、根分区余量约 14 GB，正式部署必须控制并发模型、Swap 与板端留存文件；`npu-smi` 已能读取 NPU 侧功耗与温度。
-- 负责人、个人排期、目标日期与每周投入时间不作为简历项目的技术门槛，继续保留在通用路线图中作为估算方法。
+- 负责人、个人排期、目标日期与每周投入时间不作为技术门槛，继续保留在通用路线图中作为估算方法。
 
 ## 5. 环境结论
 

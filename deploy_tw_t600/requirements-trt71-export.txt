@@ -1,0 +1,5 @@
+# Host-side graph rewrite and preflight validation environment.
+# This is not installed on Jetson and does not change the board toolchain.
+numpy==2.5.5
+onnx==1.24.0
+onnxruntime==1.32.0

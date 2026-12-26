@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "platform": "Atlas 200I A2 / Ascend310B4 (4GB unified DDR, CANN 7.0.RC1)",
+  "tw_t600_status": "paused_not_executed",
+  "power_rail_note": "npu-smi reports the NPU device rail only, NOT whole-board or wall-plug power.",
+  "minirbt_h256_npu_fp16_om": {
+    "scope": "formal_3_round",
+    "model_file": "minirbt_h256_fp16.om",
+    "model_bytes": 21158995,
+    "model_sha256": "16f244bcd52b36197d1f450077793c7852bf2d76ab66f07d4840dc78c12d651f",
+    "rounds": 3,
+    "requests_per_round": [
+      3215,
+      3210,
+      3210
+    ],
+    "dev_validation_all_pass": true,
+    "dev_validation_count": 5,
+    "e2e_p50_ms_mean": 9.136,
+    "e2e_p50_ms_std": 0.005,
+    "e2e_p95_ms_mean": 9.234,
+    "e2e_p95_ms_std": 0.014,
+    "execute_p50_ms_mean": 8.869,
+    "execute_p95_ms_mean": 8.938,
+    "req_per_s_mean": 107.03,
+    "req_per_s_std": 0.11,
+    "idle_power_w": 6.78,
+    "load_power_w_mean": 7.986,
+    "load_power_w_std": 0.014,
+    "temp_max_c": 44.0,
+    "aicore_mean_pct": 19.71,
+    "j_per_query_total": 0.07461,
+    "j_per_query_net": 0.01127,
+    "vm_hwm_mb": 387.51,
+    "sys_mem_available_delta_mb": 268.0,
+    "vm_swap_mb": 0.0,
+    "locked_test_supported_n": 143,
+    "locked_test_id_em_percent": 88.76,
+    "locked_test_id_slot_f1": 0.9574
+  },
+  "qwen25_05b_l24_npu_fp16_om": {
+    "model_file": "qwen25_05b_l24_dyn_s_extemb_scaled_mm.om",
+    "model_bytes": 1000123914,
+    "model_sha256": "70e46932a71580bc97d12e0eeb9290209344ce1d295d3db21f0b8014d2fee315",
+    "gate1_om2json": {
+      "82221dd9_count": 0,
+      "fused_square_reduce_mean_count": 0
+    },
+    "gate2_parity_before_scaling": {
+      "om_sha256": "4ef4de41baec036d8e7810777207ccfaed5c2068ee3b9e3e81be353d99a3a8c0",
+      "s1_argmax_match": true,
+      "s1_logits_cosine": 0.999699,
+      "s1_logits_max_abs": 0.580078125,
+      "s64_argmax_match": false,
+      "s64_ref_argmax": 68,
+      "s64_npu_argmax": 16499,
+      "s64_logits_cosine": -0.159988,
+      "s64_logits_max_abs": 17.55859375,
+      "s64_new_v_cosine": 0.159682
+    },
+    "gate2_parity_after_scaled_matmul": {
+      "load_total_ms": 9200.852,
+      "vm_swap_mb": 0.0,
+      "npu_health": "OK",
+      "s1_argmax_match": true,
+      "s1_ref_argmax": 264,
+      "s1_logits_cosine": 0.999984,
+      "s1_logits_max_abs": 0.13671875,
+      "s1_execute_ms_p50": 112.777,
+      "s64_argmax_match": true,
+      "s64_ref_argmax": 68,
+      "s64_logits_cosine": 0.999983,
+      "s64_logits_max_abs": 0.046875,
+      "s64_execute_ms_p50": 154.3
+    },
+    "phase_c_stress100": {
+      "scope": "formal_1_round_100_req",
+      "idle_power_w": 6.86,
+      "off": {
+        "label": "off",
+        "cache_enabled": false,
+        "request_count": 100,
+        "wall_s": 425.467,
+        "throughput_req_s": 0.235,
+        "total_generated_tokens": 2174,
+        "total_decode_steps": 2074,
+        "aggregate_decode_tok_s": 8.254,
+        "decode_tok_s_mean_per_req": 8.254,
+        "ttft_p50_ms": 1744.021,
+        "ttft_p95_ms": 1914.884,
+        "ttft_warm_p50_ms": 1743.311,
+        "ttft_warm_p95_ms": 1911.947,
+        "e2e_p50_ms": 4010.836,
+        "e2e_p95_ms": 5486.936,
+        "e2e_warm_p50_ms": 4007.06,
+        "e2e_warm_p95_ms": 5498.668,
+        "lcp_hit_tokens_mean": 0,
+        "lcp_hit_tokens_warm_mean": 0,
+        "power_idle_w": 6.86,
+        "power_load_mean_w": 8.554,
+        "power_load_max_w": 8.7,
+        "temp_max_c": 44.0,
+        "aicore_mean_pct": 67.31,
+        "j_per_query_total": 36.3944,
+        "j_per_query_net": 7.2074,
+        "acl_ddr_free_min_mb": 578.95,
+        "vm_hwm_max_mb": 2268.47,
+        "vm_swap_max_mb": 180.12,
+        "telemetry": {
+          "samples": 162,
+          "power_mean_w": 8.554,
+          "power_max_w": 8.7,
+          "temp_max_c": 44.0,
+          "aicore_mean_pct": 67.31,
+          "mem_used_max_mb": 2937,
+          "all_health_ok": true
+        },
+        "csv_path": "requests_off.csv"
+      },
+      "on": {
+        "label": "on",
+        "cache_enabled": true,
+        "request_count": 100,
+        "wall_s": 290.316,
+        "throughput_req_s": 0.3445,
+        "total_generated_tokens": 2174,
+        "total_decode_steps": 2074,
+        "aggregate_decode_tok_s": 8.259,
+        "decode_tok_s_mean_per_req": 8.259,
+        "ttft_p50_ms": 329.534,
+        "ttft_p95_ms": 491.734,
+        "ttft_warm_p50_ms": 329.504,
+        "ttft_warm_p95_ms": 491.509,
+        "e2e_p50_ms": 2648.294,
+        "e2e_p95_ms": 4200.052,
+        "e2e_warm_p50_ms": 2595.069,
+        "e2e_warm_p95_ms": 4204.559,
+        "lcp_hit_tokens_mean": 545.2,
+        "lcp_hit_tokens_warm_mean": 550.7,
+        "power_idle_w": 6.86,
+        "power_load_mean_w": 8.488,
+        "power_load_max_w": 8.6,
+        "temp_max_c": 44.0,
+        "aicore_mean_pct": 69.8,
+        "j_per_query_total": 24.642,
+        "j_per_query_net": 4.7263,
+        "acl_ddr_free_min_mb": 547.13,
+        "vm_hwm_max_mb": 2268.47,
+        "vm_swap_max_mb": 179.63,
+        "telemetry": {
+          "samples": 111,
+          "power_mean_w": 8.488,
+          "power_max_w": 8.6,
+          "temp_max_c": 44.0,
+          "aicore_mean_pct": 69.8,
+          "mem_used_max_mb": 2969,
+          "all_health_ok": true
+        },
+        "csv_path": "requests_on.csv"
+      },
+      "off_vs_on_output_match": {
+        "total": 100,
+        "matched": 100,
+        "mismatches": []
+      },
+      "schema_switch_exact_match": "5/5",
+      "schema_switch_all_match": true
+    },
+    "dev500_full_eval": {
+      "n": 500,
+      "exact_text_matches": 497,
+      "exact_text_match_rate": 0.994,
+      "em_flip_count": 1,
+      "npu_overall": {
+        "n": 500,
+        "em_correct": 390,
+        "em_percent": 78.0,
+        "slot_micro_f1": 0.8722341184867951,
+        "id_intent_accuracy": 0.97265625,
+        "reject_f1": 0.8108108108108109,
+        "clarify_f1": 0.6666666666666666,
+        "json_parse_success_rate": 0.992,
+        "schema_valid_rate": 0.992
+      },
+      "ref_overall": {
+        "n": 500,
+        "em_correct": 389,
+        "em_percent": 77.8,
+        "slot_micro_f1": 0.8708065667380442,
+        "id_intent_accuracy": 0.97265625,
+        "reject_f1": 0.8108108108108109,
+        "clarify_f1": 0.6666666666666666,
+        "json_parse_success_rate": 0.992,
+        "schema_valid_rate": 0.992
+      },
+      "by_subset": {
+        "id": {
+          "npu_om": {
+            "n": 256,
+            "em_correct": 239,
+            "em_percent": 93.359375,
+            "slot_micro_f1": 0.9619181946403385,
+            "json_parse_success_rate": 1.0,
+            "schema_valid_rate": 1.0
+          },
+          "ref_f16": {
+            "n": 256,
+            "em_correct": 239,
+            "em_percent": 93.359375,
+            "slot_micro_f1": 0.9619181946403385,
+            "json_parse_success_rate": 1.0,
+            "schema_valid_rate": 1.0
+          }
+        },
+        "multi_turn": {
+          "npu_om": {
+            "n": 100,
+            "em_correct": 46,
+            "em_percent": 46.0,
+            "slot_micro_f1": 0.7925531914893617,
+            "json_parse_success_rate": 0.96,
+            "schema_valid_rate": 0.96
+          },
+          "ref_f16": {
+            "n": 100,
+            "em_correct": 46,
+            "em_percent": 46.0,
+            "slot_micro_f1": 0.7925531914893617,
+            "json_parse_success_rate": 0.96,
+            "schema_valid_rate": 0.96
+          }
+        },
+        "asr": {
+          "npu_om": {
+            "n": 80,
+            "em_correct": 70,
+            "em_percent": 87.5,
+            "slot_micro_f1": 0.8936170212765957,
+            "json_parse_success_rate": 1.0,
+            "schema_valid_rate": 1.0
+          },
+          "ref_f16": {
+            "n": 80,
+            "em_correct": 69,
+            "em_percent": 86.25,
+            "slot_micro_f1": 0.8851063829787233,
+            "json_parse_success_rate": 1.0,
+            "schema_valid_rate": 1.0
+          }
+        },
+        "ood": {
+          "npu_om": {
+            "n": 24,
+            "em_correct": 5,
+            "em_percent": 20.833333333333336,
+            "slot_micro_f1": 0.34210526315789475,
+            "json_parse_success_rate": 1.0,
+            "schema_valid_rate": 1.0
+          },
+          "ref_f16": {
+            "n": 24,
+            "em_correct": 5,
+            "em_percent": 20.833333333333336,
+            "slot_micro_f1": 0.34210526315789475,
+            "json_parse_success_rate": 1.0,
+            "schema_valid_rate": 1.0
+          }
+        },
+        "boundary": {
+          "npu_om": {
+            "n": 40,
+            "em_correct": 30,
+            "em_percent": 75.0,
+            "slot_micro_f1": 0.0,
+            "json_parse_success_rate": 1.0,
+            "schema_valid_rate": 1.0
+          },
+          "ref_f16": {
+            "n": 40,
+            "em_correct": 30,
+            "em_percent": 75.0,
+            "slot_micro_f1": 0.0,
+            "json_parse_success_rate": 1.0,
+            "schema_valid_rate": 1.0
+          }
+        }
+      },
+      "paired_comparison": {
+        "name": "ascend_om_fp16_vs_gguf_fp16",
+        "n_samples": 500,
+        "n_groups": 500,
+        "difference_pp": 0.20000000000000018,
+        "both_correct": 389,
+        "both_wrong": 110,
+        "b": 1,
+        "c": 0,
+        "mcnemar_exact_two_sided_p": 1.0,
+        "bootstrap_ci95_pp": [
+          0.0,
+          0.6
+        ]
+      },
+      "runtime_summary": {
+        "count": 500,
+        "wall_s": 1285.12,
+        "ttft_p50_ms": 328.555,
+        "ttft_p95_ms": 496.769,
+        "e2e_p50_ms": 2380.767,
+        "e2e_p95_ms": 4156.454,
+        "decode_tok_s_mean": 8.287,
+        "lcp_hit_tokens_mean": 551.6,
+        "vm_hwm_max_mb": 2263.95,
+        "vm_swap_max_mb": 180.82,
+        "acl_ddr_free_min_mb": 533.44
+      },
+      "telemetry": {
+        "samples": 230,
+        "power_mean_w": 8.477,
+        "power_max_w": 8.5,
+        "temp_max_c": 44.0,
+        "aicore_mean_pct": 70.13,
+        "mem_used_max_mb": 2984,
+        "all_health_ok": true
+      },
+      "load_total_ms": 26179.735
+    }
+  },
+  "llama_cpp_arm_cpu_smoke": {
+    "commit": "9c6a37dab2ee86d34a054ec69a984fc26c108d56",
+    "features": [
+      "NEON",
+      "ARM_FMA",
+      "LLAMAFILE",
+      "OPENMP",
+      "REPACK"
+    ],
+    "threads": 4,
+    "completion_smoke": {
+      "prompt_tokens": 14,
+      "generated_tokens": 31,
+      "load_ms": 1550.53,
+      "prompt_eval_ms": 873.03,
+      "prompt_tok_per_s": 16.04,
+      "decode_ms": 3863.22,
+      "decode_tok_per_s": 8.02,
+      "total_internal_ms": 4784.9,
+      "load_mode": "mmap"
+    },
+    "llama_bench": {
+      "repetitions": 3,
+      "load_mode": "mmap",
+      "ngl": 0,
+      "pp14_tok_per_s": {
+        "mean": 15.94,
+        "stddev": 0.41
+      },
+      "pp64_tok_per_s": {
+        "mean": 17.09,
+        "stddev": 0.03
+      },
+      "tg32_tok_per_s": {
+        "mean": 8.41,
+        "stddev": 0.05
+      }
+    }
+  },
+  "llama_cpp_arm_cpu_probes": {
+    "status": "formal_3_round_not_executed_user_stopped",
+    "probe_a_05b_q4_k_m_off": {
+      "label": "0.5B Q4_K_M CPU (OFF)",
+      "scope": "short_probe",
+      "scope_note": "n=3 short probe; formal 100-req stopped due to ~39s prefill/req",
+      "gguf_file": "05b_best_q4_k_m.gguf",
+      "gguf_sha256": "df1b02f8a41ebc0720acfc9c97187f392382a55be64cc525e6ede3fe8289a99c",
+      "prompt_set": "zero_shot_base",
+      "cache_mode": "off",
+      "threads": 4,
+      "requests": 3,
+      "elapsed_s": 127.6611,
+      "req_per_s": 0.0235,
+      "ttft_p50_ms": 39387.832,
+      "ttft_p95_ms": 42385.652,
+      "e2e_p50_ms": 41726.915,
+      "e2e_p95_ms": 44620.983,
+      "decode_tok_s_mean": 7.224,
+      "cache_n_mean": 0,
+      "predicted_n_mean": 18.67,
+      "server_vm_hwm_max_mb": 638.11,
+      "sys_mem_available_delta_mb": 257.28,
+      "server_vm_swap_max_mb": 0.0,
+      "server_majflt_delta_total": 0,
+      "npu_idle_power_w": 7.033,
+      "npu_load_power_w": 8.334,
+      "npu_temp_max_c": 43.0,
+      "npu_aicore_mean_pct": 0.0,
+      "power_rail_note": "npu-smi reports the NPU device rail only (NPU remains idle during ARM CPU inference); whole-board / CPU power cannot be read via npu-smi.",
+      "schema_switch_summary": null
+    },
+    "probe_b_05b_q4_k_m_on": {
+      "label": "0.5B Q4_K_M CPU (ON)",
+      "scope": "short_probe",
+      "scope_note": "n=5 short probe + 5-step schema switch; formal 100-req stopped",
+      "gguf_file": "05b_best_q4_k_m.gguf",
+      "gguf_sha256": "df1b02f8a41ebc0720acfc9c97187f392382a55be64cc525e6ede3fe8289a99c",
+      "prompt_set": "zero_shot_base",
+      "cache_mode": "on",
+      "threads": 4,
+      "requests": 5,
+      "elapsed_s": 48.2437,
+      "req_per_s": 0.1036,
+      "ttft_p50_ms": 8691.74,
+      "ttft_p95_ms": 9857.162,
+      "e2e_p50_ms": 11252.595,
+      "e2e_p95_ms": 13798.715,
+      "decode_tok_s_mean": 6.974,
+      "cache_n_mean": 572.4,
+      "predicted_n_mean": 20.6,
+      "server_vm_hwm_max_mb": 638.14,
+      "sys_mem_available_delta_mb": 252.41,
+      "server_vm_swap_max_mb": 0.0,
+      "server_majflt_delta_total": 0,
+      "npu_idle_power_w": 7.1,
+      "npu_load_power_w": 8.335,
+      "npu_temp_max_c": 43.0,
+      "npu_aicore_mean_pct": 0.0,
+      "power_rail_note": "npu-smi reports the NPU device rail only (NPU remains idle during ARM CPU inference); whole-board / CPU power cannot be read via npu-smi.",
+      "schema_switch_summary": {
+        "all_exact_output_match": true,
+        "transition_count": 5
+      }
+    },
+    "probe_c_15b_q4_k_m_on": {
+      "label": "1.5B Base Q4_K_M CPU (ON)",
+      "scope": "short_probe",
+      "scope_note": "n=3 short probe (few_shot5); memory boundary verified without swap",
+      "gguf_file": "15b_base_q4_k_m.gguf",
+      "gguf_sha256": "a3502255c6595f7d02b2b2254266b57e6d7a2b9ced269e6bb16434dd25abc3a3",
+      "prompt_set": "few_shot5_base",
+      "cache_mode": "on",
+      "threads": 4,
+      "requests": 3,
+      "elapsed_s": 65.4327,
+      "req_per_s": 0.0458,
+      "ttft_p50_ms": 12942.966,
+      "ttft_p95_ms": 24916.822,
+      "e2e_p50_ms": 27784.648,
+      "e2e_p95_ms": 31207.262,
+      "decode_tok_s_mean": 2.965,
+      "cache_n_mean": 804,
+      "predicted_n_mean": 25.33,
+      "server_vm_hwm_max_mb": 1114.88,
+      "sys_mem_available_delta_mb": 170.92,
+      "server_vm_swap_max_mb": 0.0,
+      "server_majflt_delta_total": 0,
+      "npu_idle_power_w": 7.1,
+      "npu_load_power_w": 8.426,
+      "npu_temp_max_c": 43.0,
+      "npu_aicore_mean_pct": 0.0,
+      "power_rail_note": "npu-smi reports the NPU device rail only (NPU remains idle during ARM CPU inference); whole-board / CPU power cannot be read via npu-smi.",
+      "schema_switch_summary": null
+    }
+  }
+}
